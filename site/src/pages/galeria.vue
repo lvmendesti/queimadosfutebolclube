@@ -1,0 +1,3 @@
+<script setup lang="ts">useSeoMeta({ title: 'Galeria | Queimados FC', description: 'Galeria oficial do Queimados Futebol Clube.' });</script>
+<template><ContentPage eyebrow="Memória" title="Galeria" intro="Fotos e vídeos oficiais entram aqui quando forem enviados com autorização."><div class="placeholder" role="img" aria-label="Espaço reservado para fotos oficiais autorizadas">QFC</div><p class="qfc-muted">Nenhuma imagem foi publicada ainda. O clube deve enviar os arquivos originais e as autorizações correspondentes.</p></ContentPage></template>
+<style scoped>.placeholder { min-height: 20rem; display: grid; place-items: center; background: repeating-linear-gradient(135deg, #f4f4f2 0 16px, #fff 16px 32px); font: 7rem var(--qfc-fonte-titulo); }</style>

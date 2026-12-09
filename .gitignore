@@ -1,0 +1,6 @@
+import/
+.env
+node_modules/
+site/dist/
+sistema/vendor/
+logs/

@@ -1,0 +1,1 @@
+import{_ as o,c as s,a as t,o as a}from"./DUCcaKem.js";const c={},n={class:"qfc-container page"};function r(i,e){return a(),s("section",n,[...e[0]||(e[0]=[t("h1",{class:"qfc-titulo"},"História",-1),t("p",null,"Linha do tempo baseada em `content/historia.json`.",-1)])])}const d=o(c,[["render",r],["__scopeId","data-v-b7801c4b"]]);export{d as default};

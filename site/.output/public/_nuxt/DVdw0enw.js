@@ -1,0 +1,1 @@
+import{_ as s,c as t,a as e,o as a}from"./DUCcaKem.js";const c={},r={class:"qfc-container page"};function n(f,o){return a(),t("section",r,[...o[0]||(o[0]=[e("h1",{class:"qfc-titulo"},"Seja sócio",-1),e("p",null,"Na fase 1, o contato será feito por WhatsApp ou e-mail, sem formulário.",-1)])])}const l=s(c,[["render",n],["__scopeId","data-v-0bfdefb6"]]);export{l as default};

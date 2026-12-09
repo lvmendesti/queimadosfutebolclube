@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://queimadosfutebolclube.com.br/schemas/noticia.schema.json",
+  "title": "Noticia",
+  "type": "object",
+  "required": ["titulo", "data", "resumo", "tema", "rascunho"],
+  "properties": {
+    "titulo": { "type": "string", "minLength": 1 }, "data": { "type": "string", "format": "date" }, "resumo": { "type": "string" },
+    "tema": { "type": "string", "enum": ["jogos", "clube", "socio", "base", "patrocinio"] }, "capa": { "type": "string" }, "capa_alt": { "type": "string" },
+    "fonte_instagram": { "type": ["string", "null"], "format": "uri" }, "rascunho": { "type": "boolean" }
+  },
+  "additionalProperties": true
+}

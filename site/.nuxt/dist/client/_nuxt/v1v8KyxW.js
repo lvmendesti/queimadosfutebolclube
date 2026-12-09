@@ -1,0 +1,1 @@
+import{_ as o,c as a,a as s,o as t}from"./DUCcaKem.js";const c={},n={class:"qfc-container page"};function r(i,e){return t(),a("section",n,[...e[0]||(e[0]=[s("h1",{class:"qfc-titulo"},"Estádio",-1),s("p",null,"Informações serão publicadas após confirmação.",-1)])])}const d=o(c,[["render",r],["__scopeId","data-v-55e1a159"]]);export{d as default};

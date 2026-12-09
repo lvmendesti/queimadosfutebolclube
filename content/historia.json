@@ -1,0 +1,30 @@
+{
+  "_leia": "Linha do tempo e títulos a partir de fontes públicas. Revisar com a diretoria e torcedores antigos antes de publicar. Reescrever em texto próprio; não copiar as fontes.",
+  "fontes": [
+    "https://historiadofutebol.com/blog/?p=67005",
+    "https://www.gfesporte.com.br/noticias/futebol/queimados-futebol-clube-esta-completando-99-anos-nesta-sexta-feira/3837/"
+  ],
+  "linha_do_tempo": [
+    { "ano": 1922, "fato": "Fundação, em 26 de março, na cidade de Queimados." },
+    { "ano": 1922, "fato": "Primeira foto conhecida do time, publicada na revista O Malho em novembro." },
+    { "ano": 1997, "fato": "Estreia no profissional, na Terceira Divisão do Estadual do Rio, terminando em 5º lugar." },
+    { "ano": 2011, "fato": "Volta ao futebol profissional com apoio da prefeitura, na Segunda Divisão estadual." },
+    { "ano": 2012, "fato": "Chega à terceira fase da Segunda Divisão estadual." },
+    { "ano": 2014, "fato": "Acesso à Série B do Campeonato Carioca com virada por 2 a 1 sobre o Barcelona, no estádio Nivaldo Pereira." }
+  ],
+  "titulos": [
+    { "ano": 1950, "titulo": "Campeão iguaçuano de segundos quadros (Liga de Desportos de Nova Iguaçu)" },
+    { "ano": 1957, "titulo": "Campeão invicto da Liga de Desportos de Nova Iguaçu" },
+    { "ano": 1971, "titulo": "Campeão juvenil invicto (Liga de Desportos de Nova Iguaçu)" },
+    { "ano": 1973, "titulo": "Tricampeão juvenil (Liga de Desportos de Nova Iguaçu)" },
+    { "ano": 1973, "titulo": "Campeão da Divisão Especial (Liga de Desportos de Nova Iguaçu)" },
+    { "ano": 1987, "titulo": "Campeão iguaçuano (Liga de Desportos de Nova Iguaçu)" },
+    { "ano": 1989, "titulo": "Campeão da Copa da Baixada" },
+    { "ano": 1990, "titulo": "Campeão da Taça Cidade Nova Iguaçu" }
+  ],
+  "vices": [
+    { "ano": 1988, "competicao": "Taça Cidade Nova Iguaçu" },
+    { "ano": 1990, "competicao": "Campeonato Iguaçuano" },
+    { "ano": 1994, "competicao": "Campeonato Iguaçuano" }
+  ]
+}

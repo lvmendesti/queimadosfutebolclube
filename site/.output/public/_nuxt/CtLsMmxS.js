@@ -1,0 +1,1 @@
+import{_ as e,c as a,a as o,o as c}from"./DUCcaKem.js";const n={},t={class:"qfc-container page"};function i(r,s){return c(),a("section",t,[...s[0]||(s[0]=[o("h1",{class:"qfc-titulo"},"Comissão técnica",-1),o("p",null,"Informações oficiais serão publicadas quando disponíveis.",-1)])])}const _=e(n,[["render",i],["__scopeId","data-v-7ea5dd7b"]]);export{_ as default};

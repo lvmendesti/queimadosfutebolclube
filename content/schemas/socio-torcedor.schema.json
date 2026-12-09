@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://queimadosfutebolclube.com.br/schemas/socio-torcedor.schema.json",
+  "title": "Sócio-torcedor",
+  "type": "object",
+  "required": ["planos", "beneficios", "perguntas_frequentes", "adesao"],
+  "properties": {
+    "_leia": { "type": "string" },
+    "planos": { "type": "array", "items": { "type": "object" } },
+    "beneficios": { "type": "array", "items": { "type": "object" } },
+    "perguntas_frequentes": { "type": "array", "items": { "type": "object" } },
+    "adesao": {
+      "type": "object",
+      "required": ["disponivel", "observacao"],
+      "properties": {
+        "disponivel": { "type": "boolean" },
+        "observacao": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

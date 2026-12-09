@@ -1,0 +1,10 @@
+{
+  "_leia": "Conteúdo da fase 1. Enquanto a diretoria não definir planos, valores, benefícios e canal de adesão, a página deve omitir essas informações e indicar que estão em preparação.",
+  "planos": [],
+  "beneficios": [],
+  "perguntas_frequentes": [],
+  "adesao": {
+    "disponivel": false,
+    "observacao": "Planos, valores, benefícios e canal oficial para adesão dependem de definição da diretoria."
+  }
+}

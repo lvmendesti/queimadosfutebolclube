@@ -1,0 +1,6 @@
+@Qfc.Socio.Api_HostAddress = http://localhost:5143
+
+GET {{Qfc.Socio.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

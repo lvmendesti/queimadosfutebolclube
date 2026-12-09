@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://queimadosfutebolclube.com.br/schemas/clube.schema.json",
+  "title": "Clube",
+  "type": "object",
+  "required": ["nome", "nome_curto", "fundacao", "cidade", "estado", "cores"],
+  "properties": {
+    "_leia": { "type": "string" },
+    "nome": { "type": "string", "minLength": 1 },
+    "nome_curto": { "type": "string", "minLength": 1 },
+    "apelidos": { "$ref": "#/$defs/fonteValor" },
+    "fundacao": { "$ref": "#/$defs/fonteValor" },
+    "cidade": { "type": "string" },
+    "estado": { "type": "string", "minLength": 2, "maxLength": 2 },
+    "regiao": { "type": "string" },
+    "cores": { "$ref": "#/$defs/fonteValor" },
+    "estadio": { "$ref": "#/$defs/estadio" },
+    "sede_endereco": { "$ref": "#/$defs/fonteValor" },
+    "redes_sociais": { "type": "object", "additionalProperties": true },
+    "site": { "type": "string", "format": "uri" },
+    "cnpj": { "$ref": "#/$defs/fonteValor" },
+    "diretoria": { "$ref": "#/$defs/fonteValor" },
+    "competicao_atual": { "$ref": "#/$defs/fonteValor" }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "fonteValor": {
+      "type": "object",
+      "required": ["valor", "confirmar"],
+      "properties": {
+        "valor": {},
+        "fonte": { "type": ["string", "null"], "format": "uri" },
+        "confirmar": { "type": "boolean" },
+        "observacao": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "estadio": {
+      "type": "object",
+      "required": ["nome", "capacidade", "confirmar"],
+      "properties": {
+        "nome": { "type": "string" }, "capacidade": { "type": ["integer", "null"], "minimum": 0 },
+        "endereco": { "type": ["string", "null"] }, "fonte": { "type": "string", "format": "uri" },
+        "confirmar": { "type": "boolean" }, "observacao": { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  }
+}

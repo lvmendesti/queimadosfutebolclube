@@ -1,0 +1,13 @@
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Pagamentos\bin\Debug\net10.0\Qfc.Pagamentos.deps.json
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Pagamentos\bin\Debug\net10.0\Qfc.Pagamentos.dll
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Pagamentos\bin\Debug\net10.0\Qfc.Pagamentos.pdb
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Pagamentos\obj\Debug\net10.0\Qfc.Pagamentos.GeneratedMSBuildEditorConfig.editorconfig
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Pagamentos\obj\Debug\net10.0\Qfc.Pagamentos.AssemblyInfoInputs.cache
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Pagamentos\obj\Debug\net10.0\Qfc.Pagamentos.AssemblyInfo.cs
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Pagamentos\obj\Debug\net10.0\Qfc.Pagamentos.csproj.CoreCompileInputs.cache
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Pagamentos\obj\Debug\net10.0\Qfc.Pagamentos.sourcelink.json
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Pagamentos\obj\Debug\net10.0\Qfc.Pagamentos.dll
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Pagamentos\obj\Debug\net10.0\refint\Qfc.Pagamentos.dll
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Pagamentos\obj\Debug\net10.0\Qfc.Pagamentos.pdb
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Pagamentos\obj\Debug\net10.0\ref\Qfc.Pagamentos.dll
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Pagamentos\obj\Debug\net10.0\Qfc.Paga.F01DD0D7.Up2Date

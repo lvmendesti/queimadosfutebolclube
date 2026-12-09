@@ -1,0 +1,2 @@
+<script setup lang="ts">useSeoMeta({ title: 'Transparência | Queimados FC', description: 'Documentos públicos e prestação de contas do Queimados Futebol Clube.' });</script>
+<template><ContentPage eyebrow="O clube" title="Transparência" intro="Espaço para documentos públicos do clube."><div class="qfc-card"><p>Estatuto, balancetes e demais documentos serão publicados quando forem enviados e confirmados pela diretoria.</p></div></ContentPage></template>

@@ -1,0 +1,13 @@
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Compartilhado\bin\Debug\net10.0\Qfc.Compartilhado.deps.json
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Compartilhado\bin\Debug\net10.0\Qfc.Compartilhado.dll
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Compartilhado\bin\Debug\net10.0\Qfc.Compartilhado.pdb
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Compartilhado\obj\Debug\net10.0\Qfc.Compartilhado.GeneratedMSBuildEditorConfig.editorconfig
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Compartilhado\obj\Debug\net10.0\Qfc.Compartilhado.AssemblyInfoInputs.cache
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Compartilhado\obj\Debug\net10.0\Qfc.Compartilhado.AssemblyInfo.cs
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Compartilhado\obj\Debug\net10.0\Qfc.Compartilhado.csproj.CoreCompileInputs.cache
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Compartilhado\obj\Debug\net10.0\Qfc.Compartilhado.sourcelink.json
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Compartilhado\obj\Debug\net10.0\Qfc.Compartilhado.dll
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Compartilhado\obj\Debug\net10.0\refint\Qfc.Compartilhado.dll
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Compartilhado\obj\Debug\net10.0\Qfc.Compartilhado.pdb
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Compartilhado\obj\Debug\net10.0\ref\Qfc.Compartilhado.dll
+D:\__Projetos\QFC\queimadosfutebolclube\api\src\Qfc.Compartilhado\obj\Debug\net10.0\Qfc.Comp.1E98CDF6.Up2Date

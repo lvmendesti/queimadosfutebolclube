@@ -1,0 +1,6 @@
+@Qfc.Publico.Api_HostAddress = http://localhost:5118
+
+GET {{Qfc.Publico.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

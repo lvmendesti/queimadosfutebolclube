@@ -1,0 +1,5 @@
+{
+  "name": "queimados-futebol-clube",
+  "private": true,
+  "workspaces": ["site", "web/*", "packages/*"]
+}

@@ -1,0 +1,2 @@
+<script setup lang="ts">useSeoMeta({ title: 'Patrocínio | Queimados FC', description: 'Patrocínio e parcerias com o Queimados Futebol Clube.' });</script>
+<template><ContentPage eyebrow="Parcerias" title="Patrocínio" intro="Marcas que caminham com o futebol e a comunidade de Queimados."><div class="qfc-card"><p>Parceiros, cotas e contato comercial serão publicados quando confirmados pela diretoria.</p></div></ContentPage></template>
