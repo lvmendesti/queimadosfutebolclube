@@ -1,1 +1,2 @@
-<template><section class="qfc-container page"><h1 class="qfc-titulo">Patrocínio</h1><p>Informações para parceiros serão publicadas quando confirmadas.</p></section></template><style scoped>.page { padding-block: 3rem; }</style>
+<script setup lang="ts">useSeoMeta({ title: 'Patrocínio | Queimados FC', description: 'Patrocínio e parcerias com o Queimados Futebol Clube.' });</script>
+<template><ContentPage eyebrow="Parcerias" title="Patrocínio" intro="Marcas que caminham com o futebol e a comunidade de Queimados."><div class="qfc-card"><p>Parceiros, cotas e contato comercial serão publicados quando confirmados pela diretoria.</p></div></ContentPage></template>

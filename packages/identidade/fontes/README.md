@@ -1,4 +1,6 @@
 # Fontes auto-hospedadas
 
-Reservado para os arquivos oficiais de fonte fornecidos pelo clube. A etapa 0 declara
-`Oswald` e `Inter` como famílias locais de fallback; nenhum arquivo externo foi baixado.
+Oswald é usada em títulos e Inter em textos de leitura. Ambas são distribuídas sob a
+licença SIL Open Font License (OFL), incluída em `OFL.txt`. Os arquivos WOFF2 variáveis
+devem ficar nesta pasta para que o CSS não dependa de uma rede externa; a família de
+sistema equivalente é o fallback durante a ausência dos binários.

@@ -13,3 +13,9 @@
   --qfc-espaco-4: 2rem;
   --qfc-largura-conteudo: 1200px;
 }
+@font-face { font-family: "Oswald"; src: url("./fontes/oswald-400.ttf") format("truetype"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Oswald"; src: url("./fontes/oswald-500.ttf") format("truetype"); font-style: normal; font-weight: 500; font-display: swap; }
+@font-face { font-family: "Oswald"; src: url("./fontes/oswald-700.ttf") format("truetype"); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("./fontes/inter-400.ttf") format("truetype"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("./fontes/inter-600.ttf") format("truetype"); font-style: normal; font-weight: 600; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("./fontes/inter-700.ttf") format("truetype"); font-style: normal; font-weight: 700; font-display: swap; }

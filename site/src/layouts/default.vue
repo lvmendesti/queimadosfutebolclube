@@ -1,17 +1,12 @@
+<script setup lang="ts">
+const aberto = ref(false)
+const { clube } = useSiteConteudo()
+const links = [{ to: '/o-clube/historia', label: 'O clube' }, { to: '/futebol/jogos', label: 'Futebol' }, { to: '/noticias', label: 'Notícias' }, { to: '/socio-torcedor', label: 'Seja sócio' }]
+const marcador = '/favicon.svg'
+</script>
 <template>
-  <div class="site-shell">
-    <header class="site-header"><NuxtLink to="/" class="brand">Queimados Futebol Clube</NuxtLink><nav aria-label="Navegação principal"><NuxtLink to="/o-clube/historia">O clube</NuxtLink><NuxtLink to="/futebol/jogos">Futebol</NuxtLink><NuxtLink to="/noticias">Notícias</NuxtLink><NuxtLink to="/socio-torcedor">Seja sócio</NuxtLink></nav></header>
-    <main><slot /></main>
-    <footer class="site-footer"><strong>Queimados Futebol Clube</strong><span>Desde 1922 · Dragão da Baixada</span><NuxtLink to="/privacidade">Privacidade</NuxtLink></footer>
-  </div>
+  <div class="site-shell"><a class="skip-link" href="#conteudo">Pular para o conteúdo</a><header class="site-header"><div class="qfc-container header-inner"><NuxtLink to="/" class="brand" aria-label="QFC — página inicial do Queimados Futebol Clube"><img :src="marcador" alt="" width="42" height="42"><span>QFC</span></NuxtLink><button class="menu-button" type="button" :aria-expanded="aberto" aria-controls="menu-principal" @click="aberto = !aberto">Menu <span aria-hidden="true">{{ aberto ? '×' : '☰' }}</span></button><nav id="menu-principal" class="main-nav" :class="{ 'is-open': aberto }" aria-label="Navegação principal"><NuxtLink v-for="link in links" :key="link.to" :to="link.to" @click="aberto = false">{{ link.label }}</NuxtLink><a :href="clube.redes_sociais.instagram" target="_blank" rel="noopener">Instagram</a></nav></div></header><main id="conteudo"><slot /></main><footer class="site-footer"><div class="qfc-container footer-grid"><div><img :src="marcador" alt="Marcador do escudo" width="58" height="58"><p class="footer-title">{{ clube.nome }}</p><p>Desde 1922 · Dragão da Baixada</p></div><div><p class="qfc-kicker">Navegue</p><NuxtLink to="/o-clube/historia">O Clube</NuxtLink><NuxtLink to="/futebol/jogos">Jogos</NuxtLink><NuxtLink to="/noticias">Notícias</NuxtLink></div><div><p class="qfc-kicker">Siga o clube</p><a :href="clube.redes_sociais.instagram" target="_blank" rel="noopener">Instagram oficial</a><NuxtLink to="/contato">Contato</NuxtLink><NuxtLink to="/privacidade">Privacidade</NuxtLink></div></div></footer></div>
 </template>
-
 <style scoped>
-.site-shell { min-height: 100vh; display: flex; flex-direction: column; }
-.site-header, .site-footer { background: var(--qfc-preto); color: var(--qfc-branco); padding: 1rem; }
-.site-header { display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-.brand { font-family: var(--qfc-fonte-titulo); text-transform: uppercase; text-decoration: none; }
-nav { display: flex; gap: .75rem; flex-wrap: wrap; font-size: .9rem; }
-main { flex: 1; }
-.site-footer { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+.site-shell { min-height: 100vh; display: flex; flex-direction: column; }.site-header { position: sticky; top: 0; z-index: 10; background: rgba(10,10,10,.96); color: #fff; }.header-inner { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }.brand { display: inline-flex; gap: .65rem; align-items: center; text-decoration: none; font: 1.4rem var(--qfc-fonte-titulo); letter-spacing: .06em; }.brand img { width: 42px; height: 42px; }.menu-button { min-height: 44px; padding: .5rem .75rem; border: 1px solid #fff; background: transparent; color: #fff; font-weight: 800; }.menu-button span { margin-left: .35rem; font-size: 1.1rem; }.main-nav { display: none; position: absolute; left: 0; right: 0; top: 68px; padding: 1rem; background: #0a0a0a; border-top: 1px solid #6b6b6b; }.main-nav.is-open { display: grid; }.main-nav a { padding: .8rem 0; text-decoration: none; font-weight: 700; }.main-nav a:hover { text-decoration: underline; }.site-footer { background: var(--qfc-preto); color: var(--qfc-branco); padding: 3rem 0; }.footer-grid { display: grid; gap: 2rem; }.footer-grid a { display: block; margin: .35rem 0; }.footer-title { font: 1.6rem var(--qfc-fonte-titulo); text-transform: uppercase; margin: .5rem 0 0; }.skip-link { position: absolute; left: -10000px; top: .5rem; background: #fff; color: #000; padding: .75rem; z-index: 20; }.skip-link:focus { left: .5rem; }@media (min-width: 900px) { .menu-button { display: none; }.main-nav, .main-nav.is-open { position: static; display: flex; gap: 1.2rem; padding: 0; border: 0; background: transparent; }.main-nav a { padding: .5rem 0; }.footer-grid { grid-template-columns: 2fr 1fr 1fr; } }
 </style>

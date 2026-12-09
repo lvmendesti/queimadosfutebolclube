@@ -2,7 +2,25 @@
   "name": "@qfc/site",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "nuxt dev", "generate": "nuxt generate", "check": "npm run validar-conteudo && nuxt typecheck", "validar-conteudo": "tsx scripts/validar-conteudo.ts" },
-  "dependencies": { "@qfc/identidade": "file:../packages/identidade", "@qfc/ui-vue": "file:../packages/ui-vue", "nuxt": "3.17.5", "vue": "3.5.47" },
-  "devDependencies": { "@types/node": "22.13.4", "ajv": "8.17.1", "ajv-formats": "3.0.1", "tsx": "4.19.2", "typescript": "5.7.3" }
+  "scripts": {
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "check": "npm run validar-conteudo && nuxt typecheck",
+    "validar-conteudo": "tsx scripts/validar-conteudo.ts"
+  },
+  "dependencies": {
+    "@qfc/identidade": "file:../packages/identidade",
+    "@qfc/ui-vue": "file:../packages/ui-vue",
+    "nuxt": "3.21.11",
+    "vue": "3.5.47"
+  },
+  "devDependencies": {
+    "@types/node": "22.13.4",
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1",
+    "lighthouse": "^12.3.0",
+    "playwright": "^1.52.0",
+    "tsx": "4.19.2",
+    "typescript": "5.7.3"
+  }
 }

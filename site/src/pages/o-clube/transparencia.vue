@@ -1,1 +1,2 @@
-<template><section class="qfc-container page"><h1 class="qfc-titulo">Transparência</h1><p>Área reservada para documentos públicos confirmados.</p></section></template><style scoped>.page { padding-block: 3rem; }</style>
+<script setup lang="ts">useSeoMeta({ title: 'Transparência | Queimados FC', description: 'Documentos públicos e prestação de contas do Queimados Futebol Clube.' });</script>
+<template><ContentPage eyebrow="O clube" title="Transparência" intro="Espaço para documentos públicos do clube."><div class="qfc-card"><p>Estatuto, balancetes e demais documentos serão publicados quando forem enviados e confirmados pela diretoria.</p></div></ContentPage></template>

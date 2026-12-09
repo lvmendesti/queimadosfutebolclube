@@ -1,0 +1,16 @@
+Copyright 2020 The Oswald Project Authors (https://github.com/googlefonts/Oswald)
+Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+The license is available with a FAQ at: https://scripts.sil.org/OFL
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of the
+Font Software, to use, study, copy, merge, embed, modify, redistribute, and sell
+modified and unmodified copies of the Font Software, subject to the following conditions:
+1) Neither the Font Software nor any of its individual components may be sold by itself.
+2) Original or modified versions may be bundled, redistributed, and/or sold with software,
+provided that the above copyright notice and this license are retained.
+3) The name(s) of the Font Software and its authors shall not be used to promote,
+endorse or advertise any Modified Version, except to acknowledge the contribution(s).
+
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

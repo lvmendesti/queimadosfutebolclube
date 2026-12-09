@@ -1,1 +1,2 @@
-<template><section class="qfc-container page"><h1 class="qfc-titulo">Categorias de base</h1><p>Conteúdo de base será publicado em etapa posterior.</p></section></template><style scoped>.page { padding-block: 3rem; }</style>
+<script setup lang="ts">useSeoMeta({ title: 'Categorias de base | Queimados FC', description: 'Categorias de base do Queimados Futebol Clube.' });</script>
+<template><ContentPage eyebrow="Futebol" title="Categorias de base" intro="O futebol começa cedo e cresce junto com a comunidade."><div class="qfc-card"><p>As informações das categorias de base serão publicadas quando a diretoria enviar dados oficiais.</p></div></ContentPage></template>
