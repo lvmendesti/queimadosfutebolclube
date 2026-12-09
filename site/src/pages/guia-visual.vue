@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const marcador = '/favicon.svg'
+const marcador = `${useRuntimeConfig().app.baseURL}favicon.svg`
 useSeoMeta({ title: 'Guia visual | Queimados FC', description: 'Elementos visuais oficiais do site do Queimados Futebol Clube.' })
 </script>
 <template><ContentPage eyebrow="Identidade" title="Guia visual" intro="O visual alvinegro do Queimados Futebol Clube: contraste, presença e orgulho da Baixada."><div class="qfc-grid qfc-grid--2"><article class="qfc-card"><p class="qfc-kicker">Preto</p><div class="swatch swatch-black" aria-label="Preto #0A0A0A"></div><code>#0A0A0A</code></article><article class="qfc-card"><p class="qfc-kicker">Branco gelo</p><div class="swatch swatch-ice" aria-label="Branco gelo #F4F4F2"></div><code>#F4F4F2</code></article></div><section class="preview qfc-section--dark"><p class="qfc-kicker">Tipografia</p><h2 class="qfc-titulo">Desde 1922</h2><p>Oswald para impacto e Inter para leitura. Sempre com foco visível e contraste AA.</p></section><div class="actions"><NuxtLink class="qfc-button" to="/">Ver a página inicial</NuxtLink><img :src="marcador" alt="Marcador temporário do escudo" width="120" height="120"></div></ContentPage></template>
