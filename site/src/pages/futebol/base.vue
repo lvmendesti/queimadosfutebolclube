@@ -1,0 +1,1 @@
+<template><section class="qfc-container page"><h1 class="qfc-titulo">Categorias de base</h1><p>Conteúdo de base será publicado em etapa posterior.</p></section></template><style scoped>.page { padding-block: 3rem; }</style>

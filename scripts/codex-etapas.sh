@@ -15,7 +15,7 @@
 # Cada etapa: cria uma branch, roda o Codex com o prompt de prompts/, roda build e testes,
 # faz commit e para para você revisar. Nada é enviado ao GitHub nem à Hostinger sozinho.
 #
-# Requisitos: git, node 20+, npm, php 8.2+, composer, codex (CLI logado).
+# Requisitos: git, node 20+, npm, .NET SDK 10, codex (CLI logado).
 # Windows: use WSL ou Git Bash.
 
 set -euo pipefail
@@ -25,7 +25,7 @@ cd "$RAIZ"
 LOGS="$RAIZ/logs"
 mkdir -p "$LOGS"
 
-# Rede liberada dentro do sandbox para npm/composer instalarem pacotes.
+# Rede liberada dentro do sandbox para npm e NuGet instalarem pacotes.
 # Para rodar sem rede, exporte CODEX_REDE=false antes do script.
 CODEX_REDE="${CODEX_REDE:-true}"
 
@@ -36,7 +36,7 @@ aviso() { printf '\033[1;33m%s\033[0m\n' "$*"; }
 
 checar_requisitos() {
   local faltando=()
-  for cmd in git node npm php composer codex; do
+  for cmd in git node npm dotnet codex; do
     command -v "$cmd" >/dev/null 2>&1 || faltando+=("$cmd")
   done
   if ((${#faltando[@]})); then
@@ -45,8 +45,8 @@ checar_requisitos() {
   local node_maior
   node_maior="$(node -p 'process.versions.node.split(".")[0]')"
   ((node_maior >= 20)) || erro "Node 20 ou mais novo é necessário (atual: $(node -v))"
-  php -r 'exit(version_compare(PHP_VERSION, "8.2.0", ">=") ? 0 : 1);' \
-    || erro "PHP 8.2 ou mais novo é necessário (atual: $(php -r 'echo PHP_VERSION;'))"
+  dotnet --list-sdks | grep -q '^10\.' \
+    || erro ".NET SDK 10 é necessário (instalados: $(dotnet --list-sdks | cut -d' ' -f1 | tr '\n' ' '))"
 }
 
 arvore_limpa() {
@@ -77,18 +77,29 @@ rodar_codex() {
 
 verificar() {
   local ok=true verificou=false
+  if [[ -f package.json ]]; then
+    azul "Instalando dependências do workspace npm..."
+    npm ci --no-audit --no-fund || npm install --no-audit --no-fund || ok=false
+  fi
   if [[ -f site/package.json ]]; then
     verificou=true
-    azul "Verificando o site..."
-    (cd site && npm ci --no-audit --no-fund && npm run build && npm run check) || ok=false
+    azul "Verificando o site (Nuxt)..."
+    (cd site && npm run check && npm run generate) || ok=false
   fi
-  if [[ -f sistema/artisan ]]; then
+  for app in web/socio web/admin; do
+    if [[ -f "$app/package.json" ]]; then
+      verificou=true
+      azul "Verificando $app (Vue)..."
+      (cd "$app" && npm run build && npm run test -- --run) || ok=false
+    fi
+  done
+  if [[ -f api/Qfc.sln ]]; then
     verificou=true
-    azul "Verificando o sistema..."
-    (cd sistema && composer install --no-interaction --quiet && php artisan test) || ok=false
+    azul "Verificando a API (.NET)..."
+    (cd api && dotnet build --nologo -warnaserror && dotnet test --nologo --no-build) || ok=false
   fi
   if [[ "$verificou" == false ]]; then
-    aviso "Ainda não há site/ nem sistema/ para verificar."
+    aviso "Ainda não há site/, web/ nem api/ para verificar."
   elif [[ "$ok" == true ]]; then
     verde "Build e testes passaram."
   else

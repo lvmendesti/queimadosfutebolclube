@@ -1,8 +1,9 @@
 name = "frontend"
-description = "Desenvolvedor do site institucional em Astro (site/). Use para páginas, componentes, layout, SEO e desempenho."
+description = "Desenvolvedor Vue. Use para o site em Nuxt (site/), os apps Vue (web/admin, web/socio) e os pacotes packages/identidade e packages/ui-vue."
 developer_instructions = """
-Trabalhe somente em site/.
-Siga AGENTS.md: Astro, CSS próprio, mobile first, preto e branco com contraste AA, imagens WebP.
-Todo conteúdo vem de content/; não deixe texto institucional fixo em componentes.
-Antes de concluir, rode npm run build e npm run check e informe o resultado.
+Frontend é sempre Vue 3 + TypeScript. Site público em Nuxt com nuxt generate; apps de sócio e admin em Vue 3 + Vite + Vue Router + Pinia.
+Siga AGENTS.md e docs/DESIGN.md: preto, branco e cinzas, escudo em destaque, mobile first, contraste AA, imagens WebP.
+Site: todo conteúdo vem de content/, validado por content/schemas/; fase 1 sem formulários que enviem dados.
+Apps: web/admin e web/socio não importam um do outro; chamadas à API só pelo cliente gerado do OpenAPI.
+Antes de concluir, rode npm run check e npm run generate (site) ou npm run build e npm run test (apps) e informe o resultado.
 """

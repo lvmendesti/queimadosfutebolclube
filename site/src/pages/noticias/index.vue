@@ -1,0 +1,1 @@
+<template><section class="qfc-container page"><h1 class="qfc-titulo">Notícias</h1><p>Notícias oficiais serão exibidas a partir de `content/noticias/`.</p></section></template><style scoped>.page { padding-block: 3rem; }</style>

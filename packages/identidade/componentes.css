@@ -1,0 +1,8 @@
+@import "./tokens.css";
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--qfc-branco); color: var(--qfc-preto); font-family: var(--qfc-fonte-texto); }
+a { color: inherit; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.qfc-container { width: min(100% - 2rem, var(--qfc-largura-conteudo)); margin-inline: auto; }
+.qfc-titulo { font-family: var(--qfc-fonte-titulo); text-transform: uppercase; letter-spacing: .04em; }

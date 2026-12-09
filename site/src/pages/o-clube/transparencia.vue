@@ -1,0 +1,1 @@
+<template><section class="qfc-container page"><h1 class="qfc-titulo">Transparência</h1><p>Área reservada para documentos públicos confirmados.</p></section></template><style scoped>.page { padding-block: 3rem; }</style>

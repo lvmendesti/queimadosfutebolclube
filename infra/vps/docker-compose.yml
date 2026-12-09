@@ -1,0 +1,55 @@
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - socio-api
+      - admin-api
+      - publico-api
+
+  socio-api:
+    image: ghcr.io/queimadosfc/socio-api:etapa-0
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Socios: ${QFC_SOCIOS_CONNECTION}
+
+  admin-api:
+    image: ghcr.io/queimadosfc/admin-api:etapa-0
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Socios: ${QFC_SOCIOS_CONNECTION}
+      ConnectionStrings__Financeiro: ${QFC_FINANCEIRO_CONNECTION}
+      ConnectionStrings__Auditoria: ${QFC_AUDITORIA_CONNECTION}
+
+  publico-api:
+    image: ghcr.io/queimadosfc/publico-api:etapa-0
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Conteudo: ${QFC_CONTEUDO_CONNECTION}
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_SUPERUSER}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERPASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    networks:
+      - default
+
+volumes:
+  caddy_data:
+  caddy_config:
+  postgres_data:

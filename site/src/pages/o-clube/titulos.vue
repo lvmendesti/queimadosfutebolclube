@@ -1,0 +1,1 @@
+<template><section class="qfc-container page"><h1 class="qfc-titulo">Títulos</h1><p>Conquistas confirmadas serão exibidas aqui.</p></section></template><style scoped>.page { padding-block: 3rem; }</style>

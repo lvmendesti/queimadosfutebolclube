@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://queimadosfutebolclube.com.br/schemas/jogos.schema.json",
+  "title": "Jogos",
+  "type": "object",
+  "required": ["temporada", "jogos"],
+  "properties": {
+    "_leia": { "type": "string" }, "temporada": { "type": "integer" },
+    "jogos": { "type": "array", "items": { "type": "object", "required": ["id", "data", "hora", "competicao", "mandante", "visitante", "status"], "properties": {
+      "id": { "type": "string" }, "data": { "type": "string", "format": "date" }, "hora": { "type": "string" }, "competicao": { "type": "string" }, "mandante": { "type": "string" }, "visitante": { "type": "string" }, "local": { "type": ["string", "null"] }, "placar_mandante": { "type": ["integer", "null"], "minimum": 0 }, "placar_visitante": { "type": ["integer", "null"], "minimum": 0 }, "status": { "type": "string", "enum": ["agendado", "encerrado", "cancelado", "adiado"] }, "noticia": { "type": ["string", "null"] }
+    }, "additionalProperties": true } }
+  },
+  "additionalProperties": true
+}

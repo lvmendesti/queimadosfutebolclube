@@ -22,7 +22,7 @@ em três fases. Endereço: https://queimadosfutebolclube.com.br
 - Conteúdo vem de `content/`; atualizar uma notícia ou resultado não exige mexer em código.
 - Funciona bem no celular; carrega rápido em 4G.
 - SEO básico: títulos, descrições, Open Graph, sitemap.xml, dados estruturados `SportsTeam`.
-- Formulário de contato e de interesse em ser sócio (envio por e-mail da Hostinger ou serviço de formulário).
+- Fase 1 sem formulários que enviem dados: contato e interesse em ser sócio por links de WhatsApp e e-mail. Formulários entram na fase 2 via API do sistema.
 - Política de privacidade e aviso de cookies se houver analytics.
 
 ## Fase 2 — Sócio-torcedor e cobrança

@@ -1,40 +1,52 @@
-# Etapa 0 — Criar a estrutura do código (esqueleto)
+# Etapa 0 — Criar a estrutura do código (Vue + C#)
 
-Faça esta etapa antes de todas as outras. Ela só cria pastas, configurações e verificações;
-nenhuma página ou tela de negócio.
+Só pastas, configurações, contratos e verificações; nenhuma página ou tela de negócio.
 
 Cole no Codex:
 
 ```
-Leia AGENTS.md, docs/ESTRUTURA.md e docs/SEGURANCA-LGPD.md.
-Crie o esqueleto do monorepo exatamente como em docs/ESTRUTURA.md, sem funcionalidades:
+Leia AGENTS.md, docs/ESTRUTURA.md, docs/SEGURANCA-LGPD.md e docs/DECISOES.md.
+Stack obrigatória: frontend sempre Vue (Nuxt no site, Vue 3 + Vite nos apps), backend
+sempre C# com .NET 10 LTS, EF Core e PostgreSQL. Crie o esqueleto do monorepo exatamente
+como em docs/ESTRUTURA.md, sem funcionalidades:
 
-1. packages/identidade: tokens.css e componentes.css com as cores, fontes e espaçamentos
-   do docs/DESIGN.md; pasta marca/ com um marcador de escudo (não desenhe escudo).
-2. site/: projeto Astro com layout Base (cabeçalho, rodapé, SEO), content.config.ts lendo
-   ../content com esquemas validados, páginas vazias com título para todo o mapa do PRD,
-   importando packages/identidade. Scripts: dev, build, check.
-3. sistema/: projeto Laravel com a pasta app/Dominio/{Conteudo,Socios,Financeiro,Auditoria},
-   app/Http/{Admin,Socio,Api}, app/Pagamentos/PaymentGateway.php (só a interface),
-   app/Publicacao/ vazio, rotas admin.php e socio.php presas aos domínios admin. e socio.
-   (configuráveis no .env), 4 conexões em config/database.php e migrações separadas por pasta,
-   .env.example sem segredos, storage privado.
-4. Testes de arquitetura (Pest arch ou PHPUnit) garantindo: Dominio/Socios não importa
-   models de Financeiro e vice-versa; Http/Admin e Http/Socio não se importam; site/ não
-   tem dependência de banco.
-5. AGENTS.md locais em site/ e sistema/ com comandos e regras de cada um.
-6. infra/: .htaccess do site (HTTPS, HSTS, redirecionar .com e www para o .com.br) e do sistema;
-   scripts de deploy e backup como esboço comentado.
-7. .github/workflows: site.yml (build + check), sistema.yml (testes), seguranca.yml
-   (npm audit, composer audit, busca de segredos).
-8. .gitignore (import/, .env, vendor, node_modules, dist), .editorconfig.
+1. content/schemas/: JSON Schema para clube, historia, jogos, elenco e noticia, compatíveis
+   com os arquivos atuais de content/. Este é o contrato que o site valida agora e que o
+   Qfc.Publicacao terá de gerar na fase 3.
+2. packages/identidade: tokens.css e componentes.css com cores, fontes (Bebas Neue ou Oswald
+   + Inter, auto-hospedadas) e espaçamentos do docs/DESIGN.md; marca/ com marcador de escudo
+   (não desenhe escudo). packages/ui-vue: pacote de componentes Vue vazio, com build e teste.
+3. site/: Nuxt com geração estática (nuxt generate), layout default (cabeçalho, rodapé, SEO),
+   composables que leem ../content, script validar-conteudo.ts usando content/schemas,
+   páginas vazias com título para todo o mapa do PRD, importando packages/identidade.
+   Sem formulários que enviem dados. Scripts: dev, generate, check.
+4. web/socio e web/admin: dois apps Vue 3 + Vite + TypeScript + Vue Router + Pinia, cada um
+   com uma página inicial vazia, usando packages/identidade e packages/ui-vue.
+   Scripts: dev, build, test (Vitest), check.
+5. api/: solução Qfc.sln em .NET 10 com os projetos de docs/ESTRUTURA.md: Qfc.Socio.Api,
+   Qfc.Admin.Api, Qfc.Publico.Api, Qfc.Conteudo, Qfc.Socios, Qfc.Financeiro, Qfc.Auditoria,
+   Qfc.Pagamentos (só IPaymentGateway), Qfc.Publicacao (vazio), Qfc.Compartilhado.
+   Um DbContext por domínio com connection string própria (variáveis de ambiente), health
+   check em cada API, OpenAPI só em desenvolvimento, Directory.Build.props com nullable e
+   warnings como erro, appsettings sem segredos.
+6. api/tests: Qfc.Arquitetura.Tests (NetArchTest ou ArchUnitNET) garantindo as regras de
+   dependência de docs/ESTRUTURA.md; Qfc.Seguranca.Tests com um teste inicial de health check.
+7. AGENTS.md locais em site/, web/ e api/ com comandos e regras de cada um.
+8. infra/: site/.htaccess (HTTPS, HSTS, .com e www → .com.br); vps/docker-compose.yml e
+   Caddyfile como esboço (caddy, apis, postgres sem porta exposta); postgres/ com script dos
+   4 bancos e 4 papéis; backup/ como esboço.
+9. .github/workflows: site.yml, web.yml, api.yml, seguranca.yml.
+10. .gitignore (import/, logs/, .env, bin/, obj/, node_modules, .nuxt, .output, dist)
+    e .editorconfig. Use workspaces do npm para site/, web/* e packages/*.
 
-Spawn o agente frontend para packages/identidade e site/, e o agente backend para sistema/,
-em paralelo. Espere os dois. Depois spawn o qa para rodar npm run build e npm run check no
-site e php artisan test no sistema. Entregue a árvore final de pastas e o resultado dos testes.
+Spawn o agente frontend para content/schemas, packages/, site/ e web/, e o agente backend
+para api/ e infra/, em paralelo. Espere os dois. Depois spawn o qa para rodar
+npm run check e npm run generate no site, npm run build e npm run test nos apps,
+dotnet build e dotnet test na api. Registre as decisões em docs/DECISOES.md.
+Entregue a árvore final de pastas, o resultado de cada verificação e a lista de arquivos criados.
 ```
 
 ## Como conferir
 - A árvore bate com docs/ESTRUTURA.md.
-- `npm run build` no site e `php artisan test` no sistema passam.
-- Os testes de arquitetura falham se alguém misturar zonas (peça ao Codex para provar isso com um teste que quebra de propósito e depois é removido).
+- Todas as verificações passam.
+- Um teste de arquitetura falha se Qfc.Financeiro referenciar Qfc.Socios (peça ao Codex para provar e depois desfazer).

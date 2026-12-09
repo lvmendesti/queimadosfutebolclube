@@ -3,37 +3,46 @@
 Projeto do site institucional e do sistema de sócios e gestão do Queimados Futebol Clube
 (Queimados, RJ, fundado em 26/03/1922, "Dragão da Baixada", alvinegro).
 
+## Stack (obrigatória)
+- **Frontend: sempre Vue** (Vue 3 + TypeScript).
+  - Site público: **Nuxt** em geração estática (`nuxt generate`).
+  - Área do sócio e painel admin: **Vue 3 + Vite + Vue Router + Pinia**, dois apps separados.
+- **Backend: sempre C#** — **.NET 10 (LTS)**, ASP.NET Core, Entity Framework Core.
+- Banco: **PostgreSQL** (provedor Npgsql do EF Core).
+- Testes: xUnit no .NET (arquitetura com NetArchTest ou ArchUnitNET); Vitest no Vue; Playwright para ponta a ponta.
+- Não introduzir outras linguagens ou frameworks de backend (PHP, Node em produção etc.).
+
 ## Idioma
 - Todo texto visível ao usuário, commits e documentação: português do Brasil.
-- Nomes de código (variáveis, funções, tabelas): inglês ou português sem acento, de forma consistente dentro de cada pasta.
+- Código (classes, métodos, variáveis, tabelas): inglês ou português sem acento, consistente dentro de cada projeto. Namespaces começam com `Qfc.`.
 
 ## Estrutura do repositório
 Árvore completa e regras de dependência em `docs/ESTRUTURA.md` (ela prevalece). Resumo:
-- `packages/identidade/` — cores, fontes, componentes e escudo, usados pelo site e pelo sistema.
-- `infra/` e `.github/workflows/` — publicação, backup e verificações automáticas.
-- `site/` — site institucional estático (Astro). Fase 1.
-- `sistema/` — sistema de sócios, cobrança e financeiro (Laravel + MySQL). Fases 2 e 3.
-- `content/` — dados do clube (JSON e Markdown). Fonte única de verdade para o site.
-- `docs/` — requisitos (PRD.md), decisões e roteiro.
-- `prompts/` — pedidos prontos para cada etapa, na ordem.
-- `.agents/skills/` — rotinas repetíveis (publicar notícia, atualizar jogos, deploy...).
-- `.codex/agents/` — subagentes especializados.
+- `site/` — site público em Nuxt, gerado estático. Fase 1.
+- `web/admin/` e `web/socio/` — apps Vue do painel e da área do sócio. Fases 2 e 3.
+- `api/` — solução .NET (`Qfc.sln`) com uma API por zona e bibliotecas de domínio.
+- `packages/identidade/` — cores, fontes, escudo (CSS) usados pelo site e pelos apps Vue.
+- `packages/ui-vue/` — componentes Vue compartilhados entre `web/admin` e `web/socio`.
+- `content/` — dados do clube (JSON e Markdown) + `content/schemas/` (contrato dos dados).
+- `infra/` — Caddy, Docker Compose, deploy e backup. `.github/workflows/` — verificações.
+- `docs/`, `prompts/`, `.agents/skills/`, `.codex/agents/`.
 
 ## Hospedagem e domínio (decididos)
-- Hostinger, plano Premium (hospedagem compartilhada, PHP + MySQL, SSH).
 - Domínio principal: `queimadosfutebolclube.com.br`; `queimadosfutebolclube.com` redireciona para ele.
-- Site estático publicado em `public_html/`. Área do sócio em `socio.queimadosfutebolclube.com.br`. Painel administrativo em `admin.queimadosfutebolclube.com.br`.
+- **Site (fase 1):** Hostinger Premium (compartilhada), arquivos gerados pelo Nuxt em `public_html/`. E-mails do clube também ficam no Premium.
+- **Sistema (fases 2 e 3):** VPS Linux (Hostinger KVM), pois hospedagem compartilhada não roda .NET. Docker Compose com Caddy (HTTPS automático), APIs .NET, apps Vue e PostgreSQL.
+- Subdomínios: `socio.queimadosfutebolclube.com.br` e `admin.queimadosfutebolclube.com.br`, cada um servindo seu app Vue e sua API em `/api`.
 
 ## Segurança e LGPD (obrigatório — detalhes em `docs/SEGURANCA-LGPD.md`)
-- Três zonas: site público (sem banco, sem login, sem dado pessoal), área do sócio e painel admin, com entradas separadas.
-- Quatro bancos separados (`qfc_conteudo`, `qfc_socios`, `qfc_financeiro`, `qfc_auditoria`), cada um com usuário MySQL próprio e permissão mínima. Nenhum código acessa banco de outra zona sem passar pelo serviço dela.
-- CPF, telefone, endereço, nascimento e documentos criptografados no banco; busca por hash.
+- Três zonas: site público (sem banco, sem login, sem dado pessoal), área do sócio e painel admin, com hosts, APIs e apps separados.
+- Quatro bancos PostgreSQL (`qfc_conteudo`, `qfc_socios`, `qfc_financeiro`, `qfc_auditoria`), cada um com papel (role) próprio e permissão mínima; um `DbContext` por banco.
+- Um domínio não acessa o `DbContext` de outro; conversa por interface de serviço.
+- CPF, telefone, endereço, nascimento e documentos criptografados no banco (value converters com AES-GCM); busca por hash HMAC (índice cego).
 - Nunca armazenar dados de cartão; usar tokenização do gateway.
-- Painel admin com 2FA obrigatório, sessão curta, bloqueio por tentativas, `noindex`.
+- Autenticação com ASP.NET Core Identity e cookie HttpOnly, Secure, SameSite=Strict, antiforgery. Nada de token em localStorage.
+- Painel admin com 2FA (TOTP) obrigatório, sessão curta, bloqueio por tentativas, `noindex`.
 - Nada de dado pessoal em logs, URLs, QR Codes ou mensagens de erro.
-- Arquivos privados fora de `public_html`, servidos só por rota autenticada.
 - Toda mudança que toca dado pessoal ou pagamento passa pelo agente `revisor_lgpd` antes de concluir.
-- Não usar serviços que exijam servidor Node.js rodando em produção no site; o site é HTML gerado no build.
 
 ## Regras de conteúdo
 - Nunca inventar fatos sobre o clube (títulos, datas, nomes, placares). Usar só o que está em `content/`.
@@ -45,23 +54,28 @@ Projeto do site institucional e do sistema de sócios e gestão do Queimados Fut
 
 ## Padrões do site (`site/`)
 - Visual definido em `docs/DESIGN.md`; ele prevalece em qualquer dúvida de layout.
-- Astro, CSS próprio (sem framework pesado), mobile first, nota ≥ 90 no Lighthouse em desempenho, acessibilidade, boas práticas e SEO.
-- Cores: só preto, branco e cinzas; escudo em destaque; contraste AA no mínimo.
-- Páginas e conteúdo vêm de `content/`; nenhuma página com texto fixo que deveria estar em `content/`.
-- Imagens em WebP, com `alt` descritivo e tamanho máximo de 300 KB.
-- Comandos: `npm install`, `npm run dev`, `npm run build` (gera `site/dist/`), `npm run check`.
+- Nuxt com `nuxt generate` (sem servidor Node em produção), CSS próprio importando `packages/identidade`, mobile first.
+- Lighthouse ≥ 90 em desempenho, acessibilidade, boas práticas e SEO (celular).
+- Todo conteúdo vem de `content/`, validado por `content/schemas/`; nada de texto institucional fixo em componentes.
+- Fase 1 sem formulários que enviem dados: contato e "Quero ser sócio" usam links de WhatsApp (wa.me) e e-mail.
+- Comandos: `npm install`, `npm run dev`, `npm run generate` (gera `site/.output/public`), `npm run check` (lint + typecheck + validação de conteúdo).
 
-## Padrões do sistema (`sistema/`)
-- Laravel (versão LTS atual), MySQL, Blade + Livewire ou Inertia, sem SPA pesada.
-- Perfis: administrador, tesouraria, secretaria, comunicação, sócio. Cada rota protegida por política de acesso. Rotas de sócio e de admin em grupos e domínios separados.
-- Conexões de banco separadas no `config/database.php` (`conteudo`, `socios`, `financeiro`, `auditoria`); cada model declara a sua.
-- Toda alteração em dado de sócio ou financeiro gera registro de auditoria (quem, quando, antes, depois).
-- Pagamentos por um adaptador (`PaymentGateway`) para trocar de provedor sem mexer no resto. Provedor ainda não escolhido.
-- Dados pessoais seguem a LGPD: ver skill `revisao-lgpd` antes de abrir PR que toque em dados de sócio.
-- Comandos: `composer install`, `php artisan migrate`, `php artisan test`.
+## Padrões dos apps Vue (`web/`)
+- Vue 3 + TypeScript + Vite + Vue Router + Pinia; componentes de `packages/ui-vue`, estilos de `packages/identidade`.
+- `web/admin` e `web/socio` são builds separados; nenhum importa código do outro.
+- Chamadas à API só pelo cliente gerado do OpenAPI da respectiva API.
+- Comandos por app: `npm run dev`, `npm run build`, `npm run test`, `npm run check`.
+
+## Padrões da API (`api/`)
+- .NET 10 LTS, ASP.NET Core Minimal APIs ou Controllers (escolher um e manter), EF Core com migrações por `DbContext`.
+- Perfis: administrador, tesouraria, secretaria, comunicação, sócio. Autorização por policy em todo endpoint.
+- Toda alteração em dado de sócio ou financeiro gera auditoria (quem, quando, antes, depois) via interceptor do EF.
+- Pagamentos pela interface `IPaymentGateway`; provedor ainda não escolhido. Valores em centavos (`long`).
+- OpenAPI habilitado em desenvolvimento; desligado ou protegido em produção.
+- Comandos: `dotnet restore`, `dotnet build`, `dotnet test`, `dotnet ef migrations add <Nome> --context <Contexto>`.
 
 ## Fluxo de trabalho
-1. Ler `docs/PRD.md`, `docs/DESIGN.md` (para o site) e o prompt da etapa em `prompts/`.
+1. Ler `docs/PRD.md`, `docs/ESTRUTURA.md`, `docs/DESIGN.md` (para telas) e o prompt da etapa em `prompts/`.
 2. Planejar em passos curtos, implementar, rodar build e testes.
 3. Atualizar `docs/DECISOES.md` quando tomar uma decisão de arquitetura.
-4. Nunca commitar segredos (`.env`, chaves do gateway, senhas da Hostinger).
+4. Nunca commitar segredos (`.env`, `appsettings.Production.json`, chaves do gateway, senhas).

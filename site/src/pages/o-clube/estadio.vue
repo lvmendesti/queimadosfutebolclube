@@ -1,0 +1,1 @@
+<template><section class="qfc-container page"><h1 class="qfc-titulo">Estádio</h1><p>Informações serão publicadas após confirmação.</p></section></template><style scoped>.page { padding-block: 3rem; }</style>

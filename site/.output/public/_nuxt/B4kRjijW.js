@@ -1,0 +1,1 @@
+import{_ as t,c as o,a as s,o as a}from"./DUCcaKem.js";const c={},n={class:"qfc-container page"};function i(r,e){return a(),o("section",n,[...e[0]||(e[0]=[s("h1",{class:"qfc-titulo"},"Notícias",-1),s("p",null,"Notícias oficiais serão exibidas a partir de `content/noticias/`.",-1)])])}const d=t(c,[["render",i],["__scopeId","data-v-2e26e10f"]]);export{d as default};

@@ -1,0 +1,1 @@
+<template><section class="qfc-container page"><h1 class="qfc-titulo">Guia visual</h1><p>Referência visual temporária da etapa 0.</p></section></template><style scoped>.page { padding-block: 3rem; }</style>

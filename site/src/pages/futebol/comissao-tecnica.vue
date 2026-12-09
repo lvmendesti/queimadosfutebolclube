@@ -1,0 +1,1 @@
+<template><section class="qfc-container page"><h1 class="qfc-titulo">Comissão técnica</h1><p>Informações oficiais serão publicadas quando disponíveis.</p></section></template><style scoped>.page { padding-block: 3rem; }</style>

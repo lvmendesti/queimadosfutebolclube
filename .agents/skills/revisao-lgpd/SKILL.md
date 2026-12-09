@@ -18,10 +18,11 @@ Responder cada item com OK, AJUSTAR (com arquivo e linha) ou N/A:
 9. Exportações (CSV/PDF) só para perfis autorizados e registradas na auditoria?
 10. O sócio consegue ver, corrigir e pedir exclusão dos próprios dados?
 11. A mudança respeita as zonas (site público sem dado pessoal; sócio e admin separados)?
-12. Usa a conexão de banco certa e nenhuma consulta cruza bancos sem passar pelo serviço da zona?
-13. Campos sensíveis com cast criptografado e busca por hash?
+12. Usa o DbContext certo e nenhum domínio acessa o banco de outro sem passar pela interface?
+13. Campos sensíveis com value converter criptografado e busca por HMAC (índice cego)?
 14. Nenhum dado de cartão armazenado (só token do gateway)?
-15. Arquivos privados fora de public_html e servidos por rota autenticada?
+15. Arquivos privados em volume privado e servidos só por endpoint autenticado?
+17. Cookies HttpOnly/Secure/SameSite=Strict, antiforgery ativo e nenhum token em localStorage?
 16. Rotas admin exigem 2FA e têm noindex?
 
 Este checklist não substitui orientação jurídica; pontos em dúvida vão para a diretoria.

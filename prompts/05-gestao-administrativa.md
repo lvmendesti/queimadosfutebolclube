@@ -4,7 +4,7 @@ Cole no Codex, um módulo por vez:
 
 ```
 Leia docs/PRD.md (Fase 3). Usando a skill modulo-sistema, implemente o módulo <NOME>
-no sistema/. Spawn backend para implementar e qa para testar cada perfil.
+em api/ (C#) e web/admin (Vue). Spawn backend e frontend para implementar e qa para testar cada perfil.
 Spawn revisor_lgpd se o módulo exportar dados pessoais.
 ```
 

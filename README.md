@@ -2,6 +2,10 @@
 
 Pacote inicial para o Codex criar o site institucional e o sistema de sócios e gestão.
 
+**Stack:** frontend sempre Vue (Nuxt no site, Vue 3 + Vite nos apps), backend sempre C# (.NET 10 LTS, ASP.NET Core, EF Core, PostgreSQL).
+**Hospedagem:** site na Hostinger Premium; sistema em VPS Linux (a hospedagem compartilhada não roda .NET).
+**Requisitos locais:** git, Node 20+, npm, .NET SDK 10 e Codex CLI.
+
 ## O que tem aqui
 | Pasta/arquivo | Para quê |
 | --- | --- |

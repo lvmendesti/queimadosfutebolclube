@@ -1,0 +1,1 @@
+<template><section class="qfc-container page"><h1 class="qfc-titulo">Patrocínio</h1><p>Informações para parceiros serão publicadas quando confirmadas.</p></section></template><style scoped>.page { padding-block: 3rem; }</style>

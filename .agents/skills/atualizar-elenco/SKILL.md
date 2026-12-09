@@ -12,4 +12,4 @@ Campos de cada atleta: `slug`, `nome_esportivo`, `nome_completo` (opcional, não
 2. Atleta menor de 18 anos: sem foto e sem ano de nascimento até haver autorização do responsável registrada pelo clube.
 3. Saída do clube: `ativo: false` (não apagar, mantém histórico).
 4. Não publicar CPF, endereço, telefone ou salário.
-5. Rode o build e confira a página Elenco agrupada por posição.
+5. Rode `npm run check && npm run generate` em `site/` e confira a página Elenco agrupada por posição.

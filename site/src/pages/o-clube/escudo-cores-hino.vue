@@ -1,0 +1,1 @@
+<template><section class="qfc-container page"><h1 class="qfc-titulo">Escudo, cores e hino</h1><p>O escudo oficial será inserido quando enviado pelo clube.</p></section></template><style scoped>.page { padding-block: 3rem; }</style>

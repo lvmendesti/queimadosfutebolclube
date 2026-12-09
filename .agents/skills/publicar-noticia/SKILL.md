@@ -11,6 +11,6 @@ description: Criar ou publicar uma notícia do site do Queimados FC a partir de 
 4. Se a notícia for de jogo, confira placar e adversário em `content/jogos.json` e ligue os dois (`noticia` no jogo).
 5. Imagem: WebP em `site/public/imagens/noticias/` com o mesmo slug, ≤ 300 KB, `alt` descritivo.
 6. Deixe `rascunho: true` até alguém do clube aprovar; só então mude para `false`.
-7. Rode `npm run build` em `site/` e confirme que a notícia aparece na lista e na página inicial.
+7. Rode `npm run check && npm run generate` em `site/` e confirme que a notícia aparece na lista e na página inicial.
 
 Não invente declarações de pessoas. Citação só se veio do clube, com nome e cargo.

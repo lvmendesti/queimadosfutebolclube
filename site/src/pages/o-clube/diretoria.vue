@@ -1,0 +1,1 @@
+<template><section class="qfc-container page"><h1 class="qfc-titulo">Diretoria</h1><p>Informações dependentes de confirmação da secretaria.</p></section></template><style scoped>.page { padding-block: 3rem; }</style>

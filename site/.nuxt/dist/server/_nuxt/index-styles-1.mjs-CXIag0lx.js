@@ -1,0 +1,5 @@
+const index_vue_vue_type_style_index_0_scoped_643d306f_lang = ".hero[data-v-643d306f]{background:var(--qfc-preto);color:var(--qfc-branco);padding:4rem 0;text-align:center}.escudo[data-v-643d306f]{display:block;margin:0 auto 1.5rem;width:min(48vw,240px)}h1[data-v-643d306f]{font-family:var(--qfc-fonte-titulo);font-size:clamp(2.5rem,10vw,5rem);margin:.25rem 0 1rem}.eyebrow[data-v-643d306f],h1[data-v-643d306f]{text-transform:uppercase}.eyebrow[data-v-643d306f]{letter-spacing:.08em}.actions[data-v-643d306f]{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center}.button[data-v-643d306f]{align-items:center;display:inline-flex;font-weight:700;min-height:44px;padding:.75rem 1.25rem;text-decoration:none}.button-light[data-v-643d306f]{background:#fff;color:#000}.button-outline[data-v-643d306f]{border:1px solid #fff}.intro[data-v-643d306f]{padding-block:3rem}";
+export {
+  index_vue_vue_type_style_index_0_scoped_643d306f_lang as default
+};
+//# sourceMappingURL=index-styles-1.mjs-CXIag0lx.js.map

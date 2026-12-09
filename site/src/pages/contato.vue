@@ -1,0 +1,1 @@
+<template><section class="qfc-container page"><h1 class="qfc-titulo">Contato</h1><p>Contato por WhatsApp e e-mail. Nenhum formulário é enviado ou armazenado nesta fase.</p></section></template><style scoped>.page { padding-block: 3rem; }</style>

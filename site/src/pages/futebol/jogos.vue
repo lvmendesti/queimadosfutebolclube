@@ -1,0 +1,1 @@
+<template><section class="qfc-container page"><h1 class="qfc-titulo">Jogos</h1><p>Calendário baseado em `content/jogos.json`.</p></section></template><style scoped>.page { padding-block: 3rem; }</style>

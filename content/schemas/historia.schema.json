@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://queimadosfutebolclube.com.br/schemas/historia.schema.json",
+  "title": "Historia do clube",
+  "type": "object",
+  "required": ["linha_do_tempo", "titulos", "vices"],
+  "properties": {
+    "_leia": { "type": "string" },
+    "fontes": { "type": "array", "items": { "type": "string", "format": "uri" } },
+    "linha_do_tempo": { "type": "array", "items": { "$ref": "#/$defs/marco" } },
+    "titulos": { "type": "array", "items": { "$ref": "#/$defs/titulo" } },
+    "vices": { "type": "array", "items": { "$ref": "#/$defs/vice" } }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "marco": { "type": "object", "required": ["ano", "fato"], "properties": { "ano": { "type": "integer" }, "fato": { "type": "string" } }, "additionalProperties": true },
+    "titulo": { "type": "object", "required": ["ano", "titulo"], "properties": { "ano": { "type": "integer" }, "titulo": { "type": "string" } }, "additionalProperties": true },
+    "vice": { "type": "object", "required": ["ano", "competicao"], "properties": { "ano": { "type": "integer" }, "competicao": { "type": "string" } }, "additionalProperties": true }
+  }
+}

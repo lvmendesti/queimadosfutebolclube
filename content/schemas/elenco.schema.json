@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://queimadosfutebolclube.com.br/schemas/elenco.schema.json",
+  "title": "Elenco",
+  "type": "object",
+  "required": ["temporada", "atletas", "comissao_tecnica"],
+  "properties": {
+    "_leia": { "type": "string" }, "temporada": { "type": "integer" },
+    "atletas": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "comissao_tecnica": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+  },
+  "additionalProperties": true
+}

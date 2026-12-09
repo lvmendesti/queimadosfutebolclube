@@ -1,0 +1,1 @@
+<template><section class="qfc-container page"><h1 class="qfc-titulo">Tabela</h1><p>Tabela oficial será adicionada quando houver fonte confirmada.</p></section></template><style scoped>.page { padding-block: 3rem; }</style>

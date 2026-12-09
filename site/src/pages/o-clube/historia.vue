@@ -1,0 +1,1 @@
+<template><section class="qfc-container page"><h1 class="qfc-titulo">História</h1><p>Linha do tempo baseada em `content/historia.json`.</p></section></template><style scoped>.page { padding-block: 3rem; }</style>

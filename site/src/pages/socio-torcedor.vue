@@ -1,0 +1,1 @@
+<template><section class="qfc-container page"><h1 class="qfc-titulo">Seja sócio</h1><p>Na fase 1, o contato será feito por WhatsApp ou e-mail, sem formulário.</p></section></template><style scoped>.page { padding-block: 3rem; }</style>

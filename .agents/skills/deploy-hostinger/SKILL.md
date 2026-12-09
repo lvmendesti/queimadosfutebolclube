@@ -1,26 +1,30 @@
 ---
 name: deploy-hostinger
-description: Gerar o build do site e publicar na hospedagem Hostinger (public_html), ou publicar o sistema Laravel no subdomínio socio. Use para "publicar o site", "subir para produção", "deploy".
+description: Publicar o site Nuxt na Hostinger Premium (public_html) ou o sistema (.NET + Vue + PostgreSQL) no VPS com Docker Compose e Caddy. Use para "publicar o site", "subir para produção", "deploy".
 ---
 
-# Deploy na Hostinger
+# Deploy
 
-## Site estático (`site/`)
-1. `npm ci && npm run build` em `site/`. Saída: `site/dist/`.
-2. Conferir que `dist/` tem `index.html`, `sitemap-index.xml` e `robots.txt`.
-3. Publicar o conteúdo de `dist/` em `public_html/` por uma das vias:
-   - **Git da Hostinger:** hPanel → Avançado → Git, ligado à branch `deploy` que contém só o `dist/`; ou
-   - **GitHub Actions:** workflow que faz build e envia por SFTP/rsync usando segredos `HOSTINGER_HOST`, `HOSTINGER_USER`, `HOSTINGER_KEY` (nunca no código).
-4. Manter `.htaccess` com HTTPS obrigatório e redirecionamento de `queimadosfutebolclube.com` e `www` para `https://queimadosfutebolclube.com.br`.
-5. Depois do deploy, abrir a página inicial e uma notícia no celular e conferir o cadeado (SSL).
+## Site (Nuxt estático → Hostinger Premium)
+1. `npm ci && npm run check && npm run generate` em `site/`. Saída: `site/.output/public/`.
+2. Conferir `index.html`, `sitemap.xml`, `robots.txt` e a página 404.
+3. Copiar `.output/public/` para `public_html/` via GitHub Actions (rsync/SFTP com segredos
+   `HOSTINGER_HOST`, `HOSTINGER_USER`, `HOSTINGER_KEY`) ou Git da Hostinger numa branch `deploy`.
+4. `infra/site/.htaccess`: HTTPS obrigatório, HSTS e redirecionamento de `queimadosfutebolclube.com` e `www`
+   para `https://queimadosfutebolclube.com.br`.
+5. Abrir a página inicial e uma notícia no celular e conferir o cadeado.
 
-## Sistema (`sistema/`)
-1. Subdomínios `socio.` e `admin.queimadosfutebolclube.com.br` apontando para `sistema/public`; o Laravel separa as rotas por domínio. Pastas do projeto (`app`, `.env`, `storage`) ficam fora de `public_html`.
-1.1. Criar os 4 bancos (`qfc_conteudo`, `qfc_socios`, `qfc_financeiro`, `qfc_auditoria`) e um usuário MySQL por banco, cada um com acesso só ao seu. O de auditoria sem UPDATE e DELETE.
-1.2. Ativar HTTPS e HSTS nos três domínios; conferir cabeçalhos de segurança depois do deploy.
-2. Por SSH: `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan config:cache route:cache view:cache`.
-3. `.env` de produção só no servidor. `APP_DEBUG=false`.
-4. Agendador: cron no hPanel rodando `php artisan schedule:run` a cada minuto (cobranças e lembretes).
-5. Backup do banco antes de qualquer migração.
+## Sistema (VPS Linux)
+1. Servidor: Ubuntu LTS, usuário sem root, SSH só com chave, firewall liberando 22, 80 e 443,
+   atualizações automáticas de segurança.
+2. DNS: `socio.` e `admin.queimadosfutebolclube.com.br` apontando para o IP do VPS.
+3. `infra/vps/docker-compose.yml`: caddy, socio-api, admin-api, publico-api (fase 2), postgres
+   (sem porta exposta), backup. Imagens .NET 10 `aspnet` não-root.
+4. `infra/vps/Caddyfile`: HTTPS automático; `socio.` serve `web/socio/dist` e faz proxy de `/api` para a socio-api;
+   `admin.` idem com admin-api, opcionalmente restrito por IP; cabeçalhos de segurança.
+5. `infra/postgres/`: criar os 4 bancos e 4 papéis; papel de auditoria sem UPDATE/DELETE.
+6. Segredos em arquivo `.env` só no servidor (permissão 600) ou Docker secrets; nunca no Git.
+7. Migrações: rodar por contexto antes de subir a nova versão, com backup feito antes.
+8. Pós-deploy: health check de cada API, login de teste em cada zona, verificar cabeçalhos.
 
-Nunca rodar deploy sem build e testes passando.
+Nunca publicar sem build e testes passando.

@@ -1,0 +1,6 @@
+{
+  "name": "@qfc/web-socio", "private": true, "type": "module",
+  "scripts": { "dev": "vite", "build": "vue-tsc --noEmit && vite build", "test": "vitest run", "check": "vue-tsc --noEmit" },
+  "dependencies": { "@qfc/identidade": "file:../../packages/identidade", "@qfc/ui-vue": "file:../../packages/ui-vue", "pinia": "3.0.1", "vue": "3.5.47", "vue-router": "4.5.0" },
+  "devDependencies": { "@vitejs/plugin-vue": "5.2.1", "jsdom": "26.0.0", "vite": "6.1.0", "vitest": "3.0.0", "typescript": "5.7.3", "vue-tsc": "2.2.0" }
+}

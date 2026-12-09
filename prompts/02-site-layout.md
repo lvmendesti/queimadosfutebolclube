@@ -9,7 +9,8 @@ Objetivo: o site institucional do Queimados Futebol Clube, alvinegro, que atraia
 torcedor, valorize o escudo e conte mais de 100 anos de história, perfeito no celular
 e no computador.
 
-Construa sobre o esqueleto de site/ e packages/identidade (etapa 0), usando só o conteúdo de content/ (dados com "confirmar": true
+Construa em Nuxt (Vue) sobre o esqueleto de site/ e packages/identidade (etapa 0), com
+geração estática, usando só o conteúdo de content/ (dados com "confirmar": true
 não aparecem; nada de fatos inventados; sem escudo oficial, use o marcador do DESIGN.md).
 
 Ordem de trabalho:
@@ -31,7 +32,7 @@ agente qa para testar em 360, 390, 768, 1024 e 1440 px, rodar Lighthouse no celu
 (meta ≥ 90 nas quatro notas), checar contraste AA, navegação por teclado e
 prefers-reduced-motion. Corrija o que falhar.
 
-Entregue: npm run build sem erros, capturas de tela da página inicial no celular
+Entregue: npm run check e npm run generate sem erros, capturas de tela da página inicial no celular
 (390 px) e no computador (1440 px), e a lista do que ainda depende da diretoria.
 ```
 

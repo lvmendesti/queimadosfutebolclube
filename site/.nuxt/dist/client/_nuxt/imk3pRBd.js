@@ -1,0 +1,1 @@
+import{_ as s,c,a as e,o}from"./DUCcaKem.js";const r={},n={class:"qfc-container page"};function t(d,a){return o(),c("section",n,[...a[0]||(a[0]=[e("h1",{class:"qfc-titulo"},"Transparência",-1),e("p",null,"Área reservada para documentos públicos confirmados.",-1)])])}const p=s(r,[["render",t],["__scopeId","data-v-2c3d7732"]]);export{p as default};

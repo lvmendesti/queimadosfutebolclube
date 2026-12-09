@@ -11,43 +11,47 @@ sócio nele. Se uma parte do sistema for comprometida, ela só alcança o mínim
 | Sócio | socio.queimadosfutebolclube.com.br | Área do sócio | Sócio com login | Só os do próprio sócio |
 | Administração | admin.queimadosfutebolclube.com.br | Painel da diretoria | Staff com login + 2FA obrigatório | Conforme o perfil |
 
+Implementação: o site é Nuxt gerado estático (Hostinger Premium). Sócio e admin são apps Vue separados, cada um com sua API .NET (`Qfc.Socio.Api`, `Qfc.Admin.Api`), num VPS atrás do Caddy.
+
 - O site estático é gerado e copiado para `public_html`; ele não consulta o banco em tempo real.
-- Formulários do site (contato, "quero ser sócio") enviam para uma rota da API do sistema com
-  anti-robô e limite de envios; o site não guarda nada.
+- Fase 1: o site não tem formulário que envie dados; contato e "quero ser sócio" usam WhatsApp e e-mail.
+- Fase 2: formulários enviam para `Qfc.Publico.Api` com consentimento, anti-robô, limite de envios e
+  guarda de 90 dias para contatos; o site não guarda nada.
 - Painel administrativo: entrada separada da área do sócio, fora de buscadores (`noindex`),
   sessão curta (30 min sem uso), 2FA para todos, bloqueio após tentativas erradas.
   Se possível, restringir por IP ou exigir VPN para perfis de tesouraria e administrador.
 
 ## 2. Bancos de dados separados, cada um com seu usuário
 
-| Banco | Conteúdo | Usuário MySQL e permissão |
+| Banco (PostgreSQL) | Conteúdo | Papel (role) e permissão |
 | --- | --- | --- |
 | `qfc_conteudo` | Notícias, jogos, elenco público, planos | `app_conteudo`: leitura/escrita só aqui. O gerador do site só lê |
 | `qfc_socios` | Cadastro, dependentes, consentimentos, carteirinhas | `app_socios`: só aqui |
 | `qfc_financeiro` | Cobranças, lançamentos, comprovantes | `app_financeiro`: só aqui; referencia o sócio só pelo ID |
 | `qfc_auditoria` | Registro de quem fez o quê | `app_auditoria`: só INSERT e SELECT; ninguém apaga ou altera |
 
-- Nenhum usuário do banco com permissão de administrador na aplicação.
-- Arquivos enviados (fotos, comprovantes, documentos) fora de `public_html`, servidos só por rota autenticada.
+- Um `DbContext` por banco, cada um com sua connection string e seu papel; nenhum papel da aplicação é superusuário.
+- PostgreSQL só acessível pela rede interna do Docker (porta não exposta na internet).
+- Arquivos enviados (fotos, comprovantes, documentos) em volume privado do servidor, servidos só por endpoint autenticado.
 
 ## 3. Proteção dos dados pessoais
 
 - **Criptografia de campo** para CPF, telefone, endereço, data de nascimento e foto de documento
-  (casts criptografados do Laravel). Busca por CPF via hash (índice cego), nunca por texto aberto.
+  (value converters do EF Core com AES-GCM). Busca por CPF via HMAC (índice cego), nunca por texto aberto.
 - **Cartão de crédito nunca passa pelo nosso banco:** tokenização no gateway; guardamos só o token
   e os 4 últimos dígitos. Pix e boleto gerados pelo gateway.
 - QR Code da carteirinha leva um código assinado, sem nome nem CPF.
 - Logs e mensagens de erro sem dado pessoal; e-mails ao sócio sem CPF completo.
-- Chave de criptografia (`APP_KEY` e chaves de campo) só no `.env` do servidor, fora de
-  `public_html`, com cópia guardada em cofre da diretoria. Perder a chave = perder os dados.
+- Chaves de criptografia e do Data Protection do ASP.NET Core só em variáveis de ambiente / volume
+  protegido do servidor, com cópia guardada em cofre da diretoria. Perder a chave = perder os dados.
+- Login com ASP.NET Core Identity: cookie HttpOnly, Secure, SameSite=Strict e antiforgery; sem token em localStorage.
 - HTTPS obrigatório, HSTS, cabeçalhos de segurança (CSP, X-Frame-Options, Referrer-Policy).
 
 ## 4. Hospedagem e contas
 
-- O plano Premium (compartilhado) serve bem para o **site estático**.
-- Para o **sistema com dados pessoais e pagamentos**, avaliar na fase 2 um plano com isolamento
-  próprio (Cloud ou VPS da Hostinger): ambiente só do clube, controle de firewall e backups.
-  Decisão da diretoria, com cotação.
+- O plano Premium (compartilhado) serve para o **site estático** e os e-mails.
+- O **sistema** roda num **VPS** (hospedagem compartilhada não executa .NET): ambiente só do clube,
+  firewall liberando apenas 80/443 e SSH com chave, atualizações automáticas de segurança.
 - 2FA em todas as contas críticas: Hostinger, Registro/registrador, gateway, e-mails, GitHub.
 - Cada pessoa com sua conta (nada de senha compartilhada); retirar acessos no mesmo dia em que
   alguém sai da diretoria ou do staff.
