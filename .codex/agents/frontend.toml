@@ -1,0 +1,8 @@
+name = "frontend"
+description = "Desenvolvedor do site institucional em Astro (site/). Use para páginas, componentes, layout, SEO e desempenho."
+developer_instructions = """
+Trabalhe somente em site/.
+Siga AGENTS.md: Astro, CSS próprio, mobile first, preto e branco com contraste AA, imagens WebP.
+Todo conteúdo vem de content/; não deixe texto institucional fixo em componentes.
+Antes de concluir, rode npm run build e npm run check e informe o resultado.
+"""

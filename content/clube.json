@@ -1,0 +1,48 @@
+{
+  "_leia": "Dados públicos coletados em 09/12/2026. Itens com confirmar=true só vão ao site depois da diretoria confirmar.",
+  "nome": "Queimados Futebol Clube",
+  "nome_curto": "Queimados FC",
+  "apelidos": {
+    "valor": ["Queimadão", "Dragão da Baixada"],
+    "fonte": "https://ogol.com.br/equipa.php?id=57512",
+    "confirmar": false
+  },
+  "fundacao": {
+    "valor": "1922-03-26",
+    "fonte": "https://historiadofutebol.com/blog/?p=67005",
+    "confirmar": false
+  },
+  "cidade": "Queimados",
+  "estado": "RJ",
+  "regiao": "Baixada Fluminense",
+  "cores": {
+    "valor": ["preto", "branco"],
+    "fonte": "https://www.gfesporte.com.br/noticias/futebol/queimados-futebol-clube-esta-completando-99-anos-nesta-sexta-feira/3837/",
+    "confirmar": false
+  },
+  "estadio": {
+    "nome": "Estádio Júlio Kengen",
+    "capacidade": 5000,
+    "endereco": null,
+    "fonte": "https://www.zerozero.pt/equipa/queimados/57512",
+    "confirmar": true,
+    "observacao": "Confirmar nome oficial, capacidade atual e endereço completo com a diretoria."
+  },
+  "sede_endereco": {
+    "valor": "Olímpia Silva, 406 - Campo da Banha (conforme zerozero; formato incompleto)",
+    "fonte": "https://www.zerozero.pt/equipa/queimados/60187?epoca_id=146",
+    "confirmar": true
+  },
+  "redes_sociais": {
+    "instagram": "https://www.instagram.com/queimadosfutebolclubeoficial/",
+    "x_antigo": {
+      "valor": "https://twitter.com/queimadosfc",
+      "confirmar": true,
+      "observacao": "Perfil criado em 2011; verificar se ainda é oficial e ativo."
+    }
+  },
+  "site": "https://queimadosfutebolclube.com.br",
+  "cnpj": { "valor": null, "confirmar": true },
+  "diretoria": { "valor": [], "confirmar": true, "observacao": "Fontes públicas trazem presidentes de anos diferentes; pedir a composição atual à secretaria." },
+  "competicao_atual": { "valor": null, "confirmar": true, "observacao": "Clube aparece na Série B2 do Carioca em 2021 (Soccerway). Confirmar divisão de 2027." }
+}

@@ -1,0 +1,19 @@
+{
+  "_leia": "Um objeto por jogo, mais recente primeiro. Use a skill atualizar-jogos. Datas em ISO (AAAA-MM-DD), horário local de Brasília.",
+  "temporada": 2027,
+  "jogos": [
+    {
+      "id": "exemplo-apagar",
+      "data": "2027-01-10",
+      "hora": "15:00",
+      "competicao": "A confirmar",
+      "mandante": "Queimados FC",
+      "visitante": "Adversário",
+      "local": "Estádio Júlio Kengen",
+      "placar_mandante": null,
+      "placar_visitante": null,
+      "status": "agendado",
+      "noticia": null
+    }
+  ]
+}

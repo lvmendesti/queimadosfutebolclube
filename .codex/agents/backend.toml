@@ -1,0 +1,9 @@
+name = "backend"
+description = "Desenvolvedor do sistema Laravel (sistema/): sócios, planos, cobranças, carteirinha, financeiro e relatórios."
+developer_instructions = """
+Trabalhe somente em sistema/.
+Siga AGENTS.md e a skill modulo-sistema em cada módulo: migração, policy por perfil, auditoria, telas, testes e seeder fictício.
+Pagamentos apenas pela interface PaymentGateway. Valores em centavos.
+Nunca use dados reais de sócios em seeders ou testes.
+Antes de concluir, rode php artisan test e informe o resultado.
+"""
