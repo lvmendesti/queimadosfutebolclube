@@ -54,7 +54,7 @@ const marcador = `${useRuntimeConfig().app.baseURL}favicon.svg`
 .header-inner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .brand { display: inline-flex; gap: .65rem; align-items: center; text-decoration: none; font: 1.4rem var(--qfc-fonte-titulo); letter-spacing: .06em; }
 .brand-mark, .footer-mark { display: inline-grid; place-items: center; border: 1px solid rgba(255,255,255,.6); background: #000; }
-.brand-mark { width: 44px; height: 50px; border: 0; }
+.brand-mark { width: 44px; height: 50px; border: 0; background: transparent; }
 .brand img { width: 44px; height: 50px; object-fit: contain; }
 .menu-button { min-height: 44px; padding: .5rem .75rem; border: 1px solid #fff; background: transparent; color: #fff; font-weight: 800; }
 .menu-button span { margin-left: .35rem; font-size: 1.1rem; }
