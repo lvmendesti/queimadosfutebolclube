@@ -3,6 +3,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--qfc-branco); color: var(--qfc-preto); font-family: var(--qfc-fonte-texto); font-size: 1rem; line-height: 1.6; }
+::selection { background: var(--qfc-preto); color: var(--qfc-branco); }
 a { color: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
@@ -14,14 +15,15 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .qfc-kicker { margin: 0 0 .75rem; font-size: .75rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .qfc-muted { color: var(--qfc-cinza); }
 .qfc-section--dark .qfc-muted { color: var(--qfc-cinza-claro); }
-.qfc-button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: .75rem 1.25rem; border: 2px solid var(--qfc-preto); background: var(--qfc-preto); color: var(--qfc-branco); font-weight: 800; text-decoration: none; text-transform: uppercase; letter-spacing: .04em; }
-.qfc-button:hover { background: var(--qfc-branco); color: var(--qfc-preto); }
+.qfc-button { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; padding: .75rem 1.35rem; border: 2px solid var(--qfc-preto); background: var(--qfc-preto); color: var(--qfc-branco); font-weight: 800; text-decoration: none; text-transform: uppercase; letter-spacing: .04em; transition: transform .2s ease, background-color .2s ease, color .2s ease; }
+.qfc-button:hover { background: var(--qfc-branco); color: var(--qfc-preto); transform: translateY(-2px); }
 .qfc-button--light { border-color: var(--qfc-branco); background: var(--qfc-branco); color: var(--qfc-preto); }
 .qfc-button--outline { background: transparent; }
 .qfc-section--dark .qfc-button--outline { color: var(--qfc-branco); border-color: var(--qfc-branco); }
 .qfc-grid { display: grid; gap: 1rem; }
 .qfc-grid > * { min-width: 0; }
-.qfc-card { padding: 1.25rem; border: 1px solid var(--qfc-cinza-claro); background: var(--qfc-branco); }
+.qfc-card { padding: 1.35rem; border: 1px solid var(--qfc-cinza-claro); background: var(--qfc-branco); transition: transform .2s ease, box-shadow .2s ease; }
+.qfc-card:hover { transform: translateY(-4px); box-shadow: 8px 8px 0 var(--qfc-preto); }
 .qfc-dark-card { background: var(--qfc-cinza-escuro); border-color: var(--qfc-cinza); }
 .qfc-number { font-family: var(--qfc-fonte-titulo); font-size: clamp(3.5rem, 12vw, 8rem); line-height: .8; }
 @media (min-width: 700px) { .qfc-grid--2 { grid-template-columns: repeat(2, 1fr); } .qfc-grid--3 { grid-template-columns: repeat(3, 1fr); } .qfc-grid--4 { grid-template-columns: repeat(2, 1fr); } }

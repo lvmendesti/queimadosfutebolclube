@@ -5,26 +5,41 @@
     "https://www.gfesporte.com.br/noticias/futebol/queimados-futebol-clube-esta-completando-99-anos-nesta-sexta-feira/3837/"
   ],
   "linha_do_tempo": [
-    { "ano": 1922, "fato": "Fundação, em 26 de março, na cidade de Queimados." },
-    { "ano": 1922, "fato": "Primeira foto conhecida do time, publicada na revista O Malho em novembro." },
-    { "ano": 1997, "fato": "Estreia no profissional, na Terceira Divisão do Estadual do Rio, terminando em 5º lugar." },
-    { "ano": 2011, "fato": "Volta ao futebol profissional com apoio da prefeitura, na Segunda Divisão estadual." },
-    { "ano": 2012, "fato": "Chega à terceira fase da Segunda Divisão estadual." },
-    { "ano": 2014, "fato": "Acesso à Série B do Campeonato Carioca com virada por 2 a 1 sobre o Barcelona, no estádio Nivaldo Pereira." }
+    { "ano": 1922, "data": "26 de março", "fato": "Fundação na cidade de Queimados, Baixada Fluminense. Cores preto e branco." },
+    { "ano": 1922, "data": "4 de novembro", "fato": "Primeira foto conhecida do time, publicada na revista O Malho." },
+    { "ano": 1950, "fato": "Campeão iguaçuano de segundos quadros (Liga de Desportos de Nova Iguaçu)." },
+    { "ano": 1957, "fato": "Campeão invicto da Liga de Desportos de Nova Iguaçu." },
+    { "ano": 1971, "fato": "Campeão juvenil invicto." },
+    { "ano": 1972, "fato": "Vice-campeão da Liga de Desportos de Nova Iguaçu." },
+    { "ano": 1973, "fato": "Tricampeão juvenil e campeão da Divisão Especial da Liga, na gestão do presidente Miguel Fortes." },
+    { "ano": 1987, "fato": "Campeão iguaçuano, vencendo o Ferroviário de Austin na final." },
+    { "ano": 1988, "fato": "Vice da Taça Cidade Nova Iguaçu (final contra o Cabuçu)." },
+    { "ano": 1989, "fato": "Campeão da Copa da Baixada, vencendo o Fazenda FC na decisão." },
+    { "ano": 1990, "fato": "Campeão da Taça Cidade Nova Iguaçu (final contra o Aliados) e vice-campeão iguaçuano." },
+    { "ano": 1994, "fato": "Vice-campeão iguaçuano (final contra o AC Horizonte)." },
+    { "ano": 1997, "fato": "Estreia no profissional, na Terceira Divisão estadual, terminando em 5º lugar. Depois o clube paralisa as atividades." },
+    { "ano": 2009, "fato": "Parceria da prefeitura com o Grande Rio Bréscia (Magé), que joga com o uniforme do Queimados no Júlio Kengen; o acordo é desfeito em seguida." },
+    { "ano": 2011, "fato": "Retorno ao profissional com apoio da Prefeitura e da Secretaria de Esportes; 1º lugar do Grupo B na primeira fase." },
+    { "ano": 2012, "fato": "Avança duas fases e para na terceira, antes das semifinais." },
+    { "ano": 2014, "fato": "Acesso à Série B do Campeonato Carioca, com vitória de 2 a 1 sobre o Barcelona no Estádio Nivaldo Pereira (gols de Tiquinho e Timbúrcio)." },
+    { "ano": 2015, "fato": "10º lugar na Série B do Carioca." },
+    { "ano": 2017, "fato": "Rebaixamento na Série B1." },
+    { "ano": 2020, "fato": "Disputa da Série B2 do Carioca." }
   ],
   "titulos": [
     { "ano": 1950, "titulo": "Campeão iguaçuano de segundos quadros (Liga de Desportos de Nova Iguaçu)" },
     { "ano": 1957, "titulo": "Campeão invicto da Liga de Desportos de Nova Iguaçu" },
-    { "ano": 1971, "titulo": "Campeão juvenil invicto (Liga de Desportos de Nova Iguaçu)" },
-    { "ano": 1973, "titulo": "Tricampeão juvenil (Liga de Desportos de Nova Iguaçu)" },
+    { "ano": 1971, "titulo": "Campeão juvenil invicto" },
+    { "ano": 1973, "titulo": "Tricampeão juvenil" },
     { "ano": 1973, "titulo": "Campeão da Divisão Especial (Liga de Desportos de Nova Iguaçu)" },
     { "ano": 1987, "titulo": "Campeão iguaçuano (Liga de Desportos de Nova Iguaçu)" },
     { "ano": 1989, "titulo": "Campeão da Copa da Baixada" },
     { "ano": 1990, "titulo": "Campeão da Taça Cidade Nova Iguaçu" }
   ],
   "vices": [
+    { "ano": 1972, "competicao": "Liga de Desportos de Nova Iguaçu" },
     { "ano": 1988, "competicao": "Taça Cidade Nova Iguaçu" },
-    { "ano": 1990, "competicao": "Campeonato Iguaçuano" },
-    { "ano": 1994, "competicao": "Campeonato Iguaçuano" }
+    { "ano": 1990, "competicao": "Liga de Desportos de Nova Iguaçu" },
+    { "ano": 1994, "competicao": "Liga de Desportos de Nova Iguaçu" }
   ]
 }

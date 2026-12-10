@@ -1,5 +1,7 @@
 import/
 .env
+.data/
+/socios.json
 node_modules/
 site/dist/
 sistema/vendor/
