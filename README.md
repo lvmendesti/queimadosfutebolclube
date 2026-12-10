@@ -52,3 +52,13 @@ Nada é publicado nem enviado ao GitHub sozinho.
 - "Use a skill atualizar-jogos e lance o resultado: Queimados 2 x 1 <adversário>, ontem."
 - "Use a skill publicar-noticia com este texto: ..."
 - "Use a skill atualizar-elenco: entrou o atacante <nome>, camisa 9."
+
+### Exportação do recadastramento
+
+No teste local, os cadastros são gravados em `socios.json` na raiz do repositório. Com `NUXT_ADMIN_TOKEN` configurado no servidor PHP, a diretoria pode baixar a exportação pela rota protegida:
+
+```bash
+curl -H "Authorization: Bearer SEU_TOKEN" http://localhost:3000/api/admin/socios.php > socios.json
+```
+
+Para CSV, acrescente `?formato=csv` à URL.

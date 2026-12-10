@@ -1,4 +1,4 @@
-import process from 'node:process';globalThis._importMeta_=globalThis._importMeta_||{url:"file:///_entry.js",env:process.env};import { defineEventHandler, handleCacheHeaders, splitCookiesString, createEvent, fetchWithEvent, isEvent, eventHandler, setHeaders, getResponseHeader, createError, sendRedirect, proxyRequest, getRequestHeader, setResponseHeaders, setResponseStatus, send, getRequestHeaders, setResponseHeader, getRequestURL, removeResponseHeader, appendResponseHeader, createApp, createRouter as createRouter$1, toNodeListener, lazyEventHandler, getResponseStatus } from 'file://D:/__Projetos/QFC/queimadosfutebolclube/node_modules/h3/dist/index.mjs';
+import process from 'node:process';globalThis._importMeta_=globalThis._importMeta_||{url:"file:///_entry.js",env:process.env};import { defineEventHandler, handleCacheHeaders, splitCookiesString, createEvent, fetchWithEvent, isEvent, eventHandler, setHeaders, getResponseHeader, createError, sendRedirect, proxyRequest, getRequestHeader, setResponseHeaders, setResponseStatus, send, getRequestHeaders, setResponseHeader, appendResponseHeader, getRequestURL, removeResponseHeader, createApp, createRouter as createRouter$1, toNodeListener, lazyEventHandler, getResponseStatus } from 'file://D:/__Projetos/QFC/queimadosfutebolclube/node_modules/h3/dist/index.mjs';
 import destr from 'file://D:/__Projetos/QFC/queimadosfutebolclube/node_modules/destr/dist/index.mjs';
 import { createHooks } from 'file://D:/__Projetos/QFC/queimadosfutebolclube/node_modules/hookable/dist/index.mjs';
 import { createFetch, Headers as Headers$1 } from 'file://D:/__Projetos/QFC/queimadosfutebolclube/node_modules/ofetch/dist/node.mjs';
@@ -6,7 +6,7 @@ import { fetchNodeRequestHandler, callNodeRequestHandler } from 'file://D:/__Pro
 import { parseURL, withQuery, getQuery, withoutBase, joinURL, decodePath, withLeadingSlash, withoutTrailingSlash } from 'file://D:/__Projetos/QFC/queimadosfutebolclube/node_modules/ufo/dist/index.mjs';
 import { createStorage, prefixStorage } from 'file://D:/__Projetos/QFC/queimadosfutebolclube/node_modules/unstorage/dist/index.mjs';
 import unstorage_47drivers_47fs from 'file://D:/__Projetos/QFC/queimadosfutebolclube/node_modules/unstorage/drivers/fs.mjs';
-import file_58_47_47_47D_58_47__Projetos_47QFC_47queimadosfutebolclube_47node_modules_47nuxt_47dist_47core_47runtime_47nitro_47utils_47cache_45driver_46js from 'file:///D:/__Projetos/QFC/queimadosfutebolclube/node_modules/nuxt/dist/core/runtime/nitro/utils/cache-driver.js';
+import file_58_47_47_47D_58_47__Projetos_47QFC_47queimadosfutebolclube_47node_modules_47_64nuxt_47nitro_45server_47dist_47runtime_47utils_47cache_45driver_46js from 'file:///D:/__Projetos/QFC/queimadosfutebolclube/node_modules/@nuxt/nitro-server/dist/runtime/utils/cache-driver.js';
 import unstorage_47drivers_47fs_45lite from 'file://D:/__Projetos/QFC/queimadosfutebolclube/node_modules/unstorage/drivers/fs-lite.mjs';
 import { digest } from 'file://D:/__Projetos/QFC/queimadosfutebolclube/node_modules/ohash/dist/index.mjs';
 import { klona } from 'file://D:/__Projetos/QFC/queimadosfutebolclube/node_modules/klona/dist/index.mjs';
@@ -17,7 +17,7 @@ import { promises } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'file://D:/__Projetos/QFC/queimadosfutebolclube/node_modules/pathe/dist/index.mjs';
 
-const serverAssets = [{"baseName":"server","dir":"D:/__Projetos/QFC/queimadosfutebolclube/site/server/assets"}];
+const serverAssets = [{"baseName":"server","dir":"D:/__Projetos/QFC/queimadosfutebolclube/site/src/server/assets"}];
 
 const assets$1 = createStorage();
 
@@ -29,10 +29,10 @@ const storage = createStorage({});
 
 storage.mount('/assets', assets$1);
 
-storage.mount('internal:nuxt:prerender', file_58_47_47_47D_58_47__Projetos_47QFC_47queimadosfutebolclube_47node_modules_47nuxt_47dist_47core_47runtime_47nitro_47utils_47cache_45driver_46js({"driver":"file:///D:/__Projetos/QFC/queimadosfutebolclube/node_modules/nuxt/dist/core/runtime/nitro/utils/cache-driver.js","base":"D:/__Projetos/QFC/queimadosfutebolclube/site/.nuxt/cache/nitro/prerender"}));
+storage.mount('internal:nuxt:prerender', file_58_47_47_47D_58_47__Projetos_47QFC_47queimadosfutebolclube_47node_modules_47_64nuxt_47nitro_45server_47dist_47runtime_47utils_47cache_45driver_46js({"driver":"file:///D:/__Projetos/QFC/queimadosfutebolclube/node_modules/@nuxt/nitro-server/dist/runtime/utils/cache-driver.js","base":"D:/__Projetos/QFC/queimadosfutebolclube/site/.nuxt/cache/nitro/prerender"}));
 storage.mount('data', unstorage_47drivers_47fs_45lite({"driver":"fsLite","base":"./.data/kv"}));
 storage.mount('root', unstorage_47drivers_47fs({"driver":"fs","readOnly":true,"base":"D:/__Projetos/QFC/queimadosfutebolclube/site","watchOptions":{"ignored":[null]}}));
-storage.mount('src', unstorage_47drivers_47fs({"driver":"fs","readOnly":true,"base":"D:/__Projetos/QFC/queimadosfutebolclube/site/server","watchOptions":{"ignored":[null]}}));
+storage.mount('src', unstorage_47drivers_47fs({"driver":"fs","readOnly":true,"base":"D:/__Projetos/QFC/queimadosfutebolclube/site/src/server","watchOptions":{"ignored":[null]}}));
 storage.mount('build', unstorage_47drivers_47fs({"driver":"fs","readOnly":false,"base":"D:/__Projetos/QFC/queimadosfutebolclube/site/.nuxt"}));
 storage.mount('cache', unstorage_47drivers_47fs({"driver":"fs","readOnly":false,"base":"D:/__Projetos/QFC/queimadosfutebolclube/site/.nuxt/cache"}));
 
@@ -714,7 +714,7 @@ function _expandFromEnv(value) {
 const _inlineRuntimeConfig = {
   "app": {
     "baseURL": "/",
-    "buildId": "d61b09d5-2181-4205-bc03-0833d30c5e9e",
+    "buildId": "c92b4133-f8a7-4005-a5d3-16cc06a6b3be",
     "buildAssetsDir": "/_nuxt/",
     "cdnURL": ""
   },
@@ -744,7 +744,6 @@ const _inlineRuntimeConfig = {
       }
     }
   },
-  "appSecret": "",
   "public": {}
 };
 const envOptions = {
@@ -1067,59 +1066,78 @@ function normalizeCookieHeaders(headers) {
 }
 
 function isJsonRequest(event) {
-  if (hasReqHeader(event, "accept", "text/html")) {
-    return false;
-  }
-  return hasReqHeader(event, "accept", "application/json") || hasReqHeader(event, "user-agent", "curl/") || hasReqHeader(event, "user-agent", "httpie/") || hasReqHeader(event, "sec-fetch-mode", "cors") || event.path.startsWith("/api/") || event.path.endsWith(".json");
+	
+	if (hasReqHeader(event, "accept", "text/html")) {
+		return false;
+	}
+	return hasReqHeader(event, "accept", "application/json") || hasReqHeader(event, "user-agent", "curl/") || hasReqHeader(event, "user-agent", "httpie/") || hasReqHeader(event, "sec-fetch-mode", "cors") || event.path.startsWith("/api/") || event.path.endsWith(".json");
 }
 function hasReqHeader(event, name, includes) {
-  const value = getRequestHeader(event, name);
-  return value && typeof value === "string" && value.toLowerCase().includes(includes);
+	const value = getRequestHeader(event, name);
+	return !!(value && typeof value === "string" && value.toLowerCase().includes(includes));
 }
 
 const errorHandler$0 = (async function errorhandler(error, event, { defaultHandler }) {
-  if (event.handled || isJsonRequest(event)) {
-    return;
-  }
-  const defaultRes = await defaultHandler(error, event, { json: true });
-  const statusCode = error.statusCode || 500;
-  if (statusCode === 404 && defaultRes.status === 302) {
-    setResponseHeaders(event, defaultRes.headers);
-    setResponseStatus(event, defaultRes.status, defaultRes.statusText);
-    return send(event, JSON.stringify(defaultRes.body, null, 2));
-  }
-  const errorObject = defaultRes.body;
-  const url = new URL(errorObject.url);
-  errorObject.url = withoutBase(url.pathname, useRuntimeConfig(event).app.baseURL) + url.search + url.hash;
-  errorObject.message ||= "Server Error";
-  errorObject.data ||= error.data;
-  errorObject.statusMessage ||= error.statusMessage;
-  delete defaultRes.headers["content-type"];
-  delete defaultRes.headers["content-security-policy"];
-  setResponseHeaders(event, defaultRes.headers);
-  const reqHeaders = getRequestHeaders(event);
-  const isRenderingError = event.path.startsWith("/__nuxt_error") || !!reqHeaders["x-nuxt-error"];
-  const res = isRenderingError ? null : await useNitroApp().localFetch(
-    withQuery(joinURL(useRuntimeConfig(event).app.baseURL, "/__nuxt_error"), errorObject),
-    {
-      headers: { ...reqHeaders, "x-nuxt-error": "true" },
-      redirect: "manual"
-    }
-  ).catch(() => null);
-  if (event.handled) {
-    return;
-  }
-  if (!res) {
-    const { template } = await import('./error-500.mjs');
-    setResponseHeader(event, "Content-Type", "text/html;charset=UTF-8");
-    return send(event, template(errorObject));
-  }
-  const html = await res.text();
-  for (const [header, value] of res.headers.entries()) {
-    setResponseHeader(event, header, value);
-  }
-  setResponseStatus(event, res.status && res.status !== 200 ? res.status : defaultRes.status, res.statusText || defaultRes.statusText);
-  return send(event, html);
+	if (event.handled || isJsonRequest(event)) {
+		
+		return;
+	}
+	
+	const defaultRes = await defaultHandler(error, event, { json: true });
+	
+	const status = error.status || error.statusCode || 500;
+	if (status === 404 && defaultRes.status === 302) {
+		setResponseHeaders(event, defaultRes.headers);
+		setResponseStatus(event, defaultRes.status, defaultRes.statusText);
+		return send(event, JSON.stringify(defaultRes.body, null, 2));
+	}
+	const errorObject = defaultRes.body;
+	
+	const url = new URL(errorObject.url);
+	errorObject.url = withoutBase(url.pathname, useRuntimeConfig(event).app.baseURL) + url.search + url.hash;
+	
+	errorObject.message = error.unhandled ? errorObject.message || "Server Error" : error.message || errorObject.message || "Server Error";
+	
+	errorObject.data ||= error.data;
+	errorObject.statusText ||= error.statusText || error.statusMessage;
+	delete defaultRes.headers["content-type"];
+	delete defaultRes.headers["content-security-policy"];
+	setResponseHeaders(event, defaultRes.headers);
+	
+	const reqHeaders = getRequestHeaders(event);
+	
+	const isRenderingError = event.path.startsWith("/__nuxt_error") || !!reqHeaders["x-nuxt-error"] || !!event.context.nuxt?.["~rendering-error"];
+	if (!isRenderingError) {
+		event.context.nuxt ||= {};
+		event.context.nuxt["~rendering-error"] = true;
+	}
+	
+	const res = isRenderingError ? null : await useNitroApp().localFetch(withQuery(joinURL(useRuntimeConfig(event).app.baseURL, "/__nuxt_error"), errorObject), {
+		headers: {
+			...reqHeaders,
+			"x-nuxt-error": "true"
+		},
+		redirect: "manual"
+	}).catch(() => null);
+	if (event.handled) {
+		return;
+	}
+	
+	if (!res) {
+		const { template } = await import('./error-500.mjs');
+		setResponseHeader(event, "Content-Type", "text/html;charset=UTF-8");
+		return send(event, template(errorObject));
+	}
+	const html = await res.text();
+	for (const [header, value] of res.headers.entries()) {
+		if (header === "set-cookie") {
+			appendResponseHeader(event, header, value);
+			continue;
+		}
+		setResponseHeader(event, header, value);
+	}
+	setResponseStatus(event, res.status && res.status !== 200 ? res.status : defaultRes.status, res.statusText || defaultRes.statusText);
+	return send(event, html);
 });
 
 function defineNitroErrorHandler(handler) {
@@ -1320,12 +1338,12 @@ function assertAssetData(event, data) {
 
 const _SxA8c9 = defineEventHandler(() => {});
 
-const _lazy_RZfg48 = () => import('./renderer.mjs').then(function (n) { return n.r; });
+const _lazy_fdsRRB = () => import('./renderer.mjs').then(function (n) { return n.r; });
 
 const handlers = [
   { route: '', handler: _9jxbiF, lazy: false, middleware: true, method: undefined },
   { route: '/__nuxt_island/**', handler: _SxA8c9, lazy: false, middleware: false, method: undefined },
-  { route: '/**', handler: _lazy_RZfg48, lazy: true, middleware: false, method: undefined }
+  { route: '/**', handler: _lazy_fdsRRB, lazy: true, middleware: false, method: undefined }
 ];
 
 function createNitroApp() {

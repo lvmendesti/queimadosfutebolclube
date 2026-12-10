@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" role="img" aria-labelledby="t">
+  <title id="t">Escudo do Queimados Futebol Clube</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c1c1c"/>
+      <stop offset="1" stop-color="#050505"/>
+    </linearGradient>
+    <linearGradient id="f" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#bdbdbd"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+    <clipPath id="c"><path d="M120 14 L222 40 V138 C222 200 178 244 120 266 C62 244 18 200 18 138 V40 Z"/></clipPath>
+  </defs>
+  <!-- escudo -->
+  <path d="M120 4 L232 32 V138 C232 206 184 254 120 278 C56 254 8 206 8 138 V32 Z" fill="#fff"/>
+  <path d="M120 14 L222 40 V138 C222 200 178 244 120 266 C62 244 18 200 18 138 V40 Z" fill="url(#g)"/>
+  <!-- faixas verticais discretas -->
+  <g clip-path="url(#c)" fill="#ffffff" opacity=".05">
+    <rect x="40" y="0" width="24" height="280"/><rect x="88" y="0" width="24" height="280"/>
+    <rect x="136" y="0" width="24" height="280"/><rect x="184" y="0" width="24" height="280"/>
+  </g>
+  <path d="M120 26 L210 49 V138 C210 193 171 232 120 252 C69 232 30 193 30 138 V49 Z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+  <!-- chama (Queimados / Dragão da Baixada) -->
+  <path d="M120 44 C128 60 146 68 140 92 C137 104 128 110 120 112 C112 110 103 104 100 92 C96 76 108 70 110 58 C114 66 116 70 118 72 C120 62 118 54 120 44 Z" fill="url(#f)"/>
+  <path d="M120 80 C125 88 130 92 127 101 C125 106 122 108 120 108 C118 108 115 106 113 101 C111 95 116 90 120 80 Z" fill="#0a0a0a"/>
+  <!-- monograma -->
+  <text x="120" y="180" text-anchor="middle" font-family="Oswald, 'Arial Narrow', Impact, sans-serif" font-weight="700" font-size="64" letter-spacing="2" fill="#fff">QFC</text>
+  <rect x="62" y="194" width="116" height="2" fill="#fff" opacity=".6"/>
+  <text x="120" y="222" text-anchor="middle" font-family="Oswald, 'Arial Narrow', Impact, sans-serif" font-weight="400" font-size="20" letter-spacing="6" fill="#bdbdbd">1922</text>
+</svg>

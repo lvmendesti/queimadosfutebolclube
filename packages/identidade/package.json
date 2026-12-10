@@ -3,5 +3,5 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "exports": { "./tokens.css": "./tokens.css", "./componentes.css": "./componentes.css", "./marca/*": "./marca/*" }
+  "exports": { "./tokens.css": "./tokens.css", "./componentes.css": "./componentes.css", "./melhorias.css": "./melhorias.css", "./marca/*": "./marca/*" }
 }
