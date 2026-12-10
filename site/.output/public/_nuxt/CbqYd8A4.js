@@ -1,1 +1,0 @@
-import{_ as a,c,a as o,o as t}from"./DUCcaKem.js";const s={},n={class:"qfc-container page"};function r(d,e){return t(),c("section",n,[...e[0]||(e[0]=[o("h1",{class:"qfc-titulo"},"Elenco",-1),o("p",null,"Elenco da temporada será carregado do conteúdo validado.",-1)])])}const _=a(s,[["render",r],["__scopeId","data-v-ab7101b5"]]);export{_ as default};

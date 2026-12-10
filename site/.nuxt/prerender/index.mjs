@@ -7,7 +7,7 @@ import 'file://D:/__Projetos/QFC/queimadosfutebolclube/node_modules/node-mock-ht
 import 'file://D:/__Projetos/QFC/queimadosfutebolclube/node_modules/ufo/dist/index.mjs';
 import 'file://D:/__Projetos/QFC/queimadosfutebolclube/node_modules/unstorage/dist/index.mjs';
 import 'file://D:/__Projetos/QFC/queimadosfutebolclube/node_modules/unstorage/drivers/fs.mjs';
-import 'file:///D:/__Projetos/QFC/queimadosfutebolclube/node_modules/nuxt/dist/core/runtime/nitro/utils/cache-driver.js';
+import 'file:///D:/__Projetos/QFC/queimadosfutebolclube/node_modules/@nuxt/nitro-server/dist/runtime/utils/cache-driver.js';
 import 'file://D:/__Projetos/QFC/queimadosfutebolclube/node_modules/unstorage/drivers/fs-lite.mjs';
 import 'file://D:/__Projetos/QFC/queimadosfutebolclube/node_modules/ohash/dist/index.mjs';
 import 'file://D:/__Projetos/QFC/queimadosfutebolclube/node_modules/klona/dist/index.mjs';

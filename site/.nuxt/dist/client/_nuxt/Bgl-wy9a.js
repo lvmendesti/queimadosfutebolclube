@@ -1,1 +1,0 @@
-import{_ as s,c as o,a as e,o as r}from"./DUCcaKem.js";const t={},c={class:"qfc-container page"};function n(i,a){return r(),o("section",c,[...a[0]||(a[0]=[e("h1",{class:"qfc-titulo"},"Galeria",-1),e("p",null,"Galeria reservada para imagens oficiais autorizadas.",-1)])])}const _=s(t,[["render",n],["__scopeId","data-v-93e3d8a8"]]);export{_ as default};

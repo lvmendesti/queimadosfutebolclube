@@ -1,1 +1,0 @@
-import{_ as s,c,a as o,o as n}from"./DUCcaKem.js";const a={},t={class:"qfc-container page"};function r(i,e){return n(),c("section",t,[...e[0]||(e[0]=[o("h1",{class:"qfc-titulo"},"Escudo, cores e hino",-1),o("p",null,"O escudo oficial será inserido quando enviado pelo clube.",-1)])])}const l=s(a,[["render",r],["__scopeId","data-v-f1716c9e"]]);export{l as default};

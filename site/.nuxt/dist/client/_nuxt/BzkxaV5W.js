@@ -1,1 +1,0 @@
-import{_ as s,c as t,a as e,o as a}from"./DUCcaKem.js";const c={},n={class:"qfc-container page"};function r(_,o){return a(),t("section",n,[...o[0]||(o[0]=[e("h1",{class:"qfc-titulo"},"Jogos",-1),e("p",null,"Calendário baseado em `content/jogos.json`.",-1)])])}const f=s(c,[["render",r],["__scopeId","data-v-f347df1e"]]);export{f as default};
