@@ -2,7 +2,7 @@ name: Publicar site no GitHub Pages
 
 on:
   push:
-    branches: [main, etapa-02-site]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
