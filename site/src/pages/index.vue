@@ -1,6 +1,6 @@
 <script setup lang="ts">
-const marcador = '/favicon.svg'
 const frases = ['Dragão da Baixada', 'Desde 1922', 'Queimados FC', 'Orgulho da Baixada', 'Dragão da Baixada', 'Desde 1922', 'Queimados FC', 'Orgulho da Baixada']
+const marcador = `${useRuntimeConfig().app.baseURL}favicon.svg`
 const { clube, historia, jogos, noticias } = useSiteConteudo()
 const proximo = jogos.jogos.find((j) => j.status === 'agendado')
 const ultimo = jogos.jogos.find((j) => j.status === 'encerrado')

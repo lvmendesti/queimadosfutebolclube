@@ -1,13 +1,8 @@
 <script setup lang="ts">
 const aberto = ref(false)
 const { clube } = useSiteConteudo()
-const links = [
-  { to: '/o-clube/historia', label: 'O clube' },
-  { to: '/futebol/jogos', label: 'Futebol' },
-  { to: '/noticias', label: 'Notícias' },
-  { to: '/socio-torcedor', label: 'Seja sócio' },
-]
-const marcador = '/favicon.svg'
+const links = [{ to: '/o-clube/historia', label: 'O clube' }, { to: '/futebol/jogos', label: 'Futebol' }, { to: '/noticias', label: 'Notícias' }, { to: '/socio-torcedor', label: 'Seja sócio' }]
+const marcador = `${useRuntimeConfig().app.baseURL}favicon.svg`
 </script>
 
 <template>

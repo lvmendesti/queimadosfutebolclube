@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const marcador = '/favicon.svg'
+const marcador = `${useRuntimeConfig().app.baseURL}favicon.svg`
 const { clube } = useSiteConteudo()
 useSeoMeta({ title: 'Escudo, cores e hino | Queimados FC', description: 'Identidade visual do Queimados Futebol Clube.' })
 </script>
