@@ -36,6 +36,9 @@ jobs:
       - name: Gerar site estático
         run: npm run generate --workspace @qfc/site
 
+      - name: Preservar domínio personalizado
+        run: Copy-Item site/public/CNAME site/.output/public/CNAME
+
       - name: Preparar GitHub Pages
         uses: actions/configure-pages@v5
 
