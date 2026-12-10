@@ -3,6 +3,8 @@ import/
 .data/
 /socios.json
 node_modules/
+**/.nuxt/
+**/.output/
 site/dist/
 sistema/vendor/
 logs/
