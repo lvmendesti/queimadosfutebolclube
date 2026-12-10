@@ -34,10 +34,12 @@ jobs:
         run: npm run check --workspace @qfc/site
 
       - name: Gerar site estático
+        env:
+          NUXT_APP_BASE_URL: /${{ github.event.repository.name }}/
         run: npm run generate --workspace @qfc/site
 
-      - name: Preservar domínio personalizado
-        run: Copy-Item site/public/CNAME site/.output/public/CNAME
+      - name: Remover domínio personalizado
+        run: rm -f site/.output/public/CNAME
 
       - name: Preparar GitHub Pages
         uses: actions/configure-pages@v5
