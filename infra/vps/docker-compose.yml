@@ -18,14 +18,17 @@ services:
       - ./admin:/srv/admin:ro
       - caddy_data:/data
       - caddy_config:/config
-
   socio-api:
     profiles: [apis]
     image: ghcr.io/lvmendesti/qfc-socio-api:${QFC_API_TAG:-latest}
     restart: unless-stopped
     environment:
-      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
       ConnectionStrings__Socios: ${QFC_SOCIOS_CONNECTION}
+      QFC_FIELD_ENCRYPTION_KEY: ${QFC_FIELD_ENCRYPTION_KEY}
+      QFC_FIELD_HMAC_KEY: ${QFC_FIELD_HMAC_KEY}
+      QFC_PRIVACY_POLICY_VERSION: ${QFC_PRIVACY_POLICY_VERSION}
+      QFC_CORS_ALLOWED_ORIGIN: ${QFC_CORS_ALLOWED_ORIGIN}
 
   admin-api:
     profiles: [apis]
@@ -60,3 +63,9 @@ volumes:
   caddy_data:
   caddy_config:
   postgres_data:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

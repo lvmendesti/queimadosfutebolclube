@@ -38,11 +38,16 @@ chown deploy:deploy /home/deploy/.ssh/authorized_keys && chmod 600 /home/deploy/
 # 5. Segredos do servidor (nunca no Git)
 cat > /opt/qfc/.env <<'ENV'
 CADDY_EMAIL=leonardoviniciusmendes@gmail.com
+ASPNETCORE_ENVIRONMENT=Production
 # Opcional: restringir o painel a IPs fixos, separados por espaço
 # QFC_ADMIN_IPS=200.100.50.25/32
 POSTGRES_SUPERUSER=qfc_root
 POSTGRES_SUPERPASSWORD=troque-por-senha-longa
 QFC_SOCIOS_CONNECTION=Host=postgres;Database=qfc_socios;Username=app_socios;Password=troque
+QFC_FIELD_ENCRYPTION_KEY=gere-32-bytes-em-base64
+QFC_FIELD_HMAC_KEY=gere-outra-chave-de-32-bytes-em-base64
+QFC_PRIVACY_POLICY_VERSION=2026-12-11
+QFC_CORS_ALLOWED_ORIGIN=https://queimadosfutebolclube.com.br
 QFC_FINANCEIRO_CONNECTION=Host=postgres;Database=qfc_financeiro;Username=app_financeiro;Password=troque
 QFC_AUDITORIA_CONNECTION=Host=postgres;Database=qfc_auditoria;Username=app_auditoria;Password=troque
 QFC_CONTEUDO_CONNECTION=Host=postgres;Database=qfc_conteudo;Username=app_conteudo;Password=troque
@@ -63,6 +68,21 @@ ss -ltnp | grep -E ':(80|443) ' || echo "portas livres"
 | `VPS_KNOWN_HOSTS` | saída de `ssh-keyscan -t ed25519 72.62.137.230` |
 
 Crie também o ambiente `producao` (Settings → Environments); se quiser, exija aprovação manual antes de publicar.
+
+### VariÃ¡veis da `Qfc.Socio.Api`
+
+O serviÃ§o `socio-api` usa somente as variÃ¡veis abaixo. Todas devem existir no `/opt/qfc/.env`; nÃ£o coloque os valores reais no Git.
+
+| VariÃ¡vel | Formato e tamanho | Uso |
+| --- | --- | --- |
+| `ASPNETCORE_ENVIRONMENT` | texto; em produÃ§Ã£o, `Production` | ambiente ASP.NET Core |
+| `ConnectionStrings__Socios` | connection string PostgreSQL; sem limite fixo, senha obrigatÃ³ria | acesso do papel `app_socios` ao banco `qfc_socios` |
+| `QFC_FIELD_ENCRYPTION_KEY` | Base64 de exatamente 32 bytes (normalmente 44 caracteres, terminando em `=`) | chave AES-256-GCM dos campos pessoais |
+| `QFC_FIELD_HMAC_KEY` | Base64 de exatamente 32 bytes e diferente da chave AES | HMAC-SHA256 dos Ã­ndices cegos de CPF, e-mail, telefone e idempotÃªncia |
+| `QFC_PRIVACY_POLICY_VERSION` | texto curto versionado, recomendado `AAAA-MM-DD` | versÃ£o da polÃ­tica aceita no recadastramento |
+| `QFC_CORS_ALLOWED_ORIGIN` | uma origem HTTPS exata, sem barra final | origem autorizada para o formulÃ¡rio pÃºblico |
+
+Gere as duas chaves separadamente, por exemplo, com `openssl rand -base64 32`. A rede padrÃ£o do Compose Ã© fixa em `172.30.0.0/24`; a API sÃ³ aceita `X-Forwarded-For` de endereÃ§os dessa rede.
 
 ## Como publica
 

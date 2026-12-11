@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /* Recadastramento de sócios — Queimados Futebol Clube
-   Envia para /api/recadastro.php (PHP na Hostinger), que grava em socios.json */
+   Envia para a API .NET do serviço de sócios. */
 
 useSeoMeta({
   title: 'Recadastramento de sócios | Queimados Futebol Clube',
@@ -15,6 +15,7 @@ const etapa = ref(0)
 const enviando = ref(false)
 const protocolo = ref('')
 const erroGeral = ref('')
+const idempotencyKey = ref('')
 const erros = reactive<Record<string, string>>({})
 const buscandoCep = ref(false)
 
@@ -165,16 +166,27 @@ async function enviar() {
     consentimentoLGPD: form.consentimento
   }
   try {
-    const endpoint = import.meta.dev ? 'http://localhost:8080/api/recadastro.php' : '/api/recadastro.php'
-    const r: any = await $fetch(endpoint, { method: 'POST', body: payload })
-    if (r?.ok) { protocolo.value = r.protocolo; topo() }
+    const config = useRuntimeConfig()
+    const endpoint = import.meta.dev ? 'http://localhost:5143/v1/recadastramentos' : 'https://api.queimadosfutebolclube.com.br/v1/recadastramentos'
+    if (!idempotencyKey.value) idempotencyKey.value = crypto.randomUUID()
+    const r: any = await $fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Idempotency-Key': idempotencyKey.value },
+      body: payload
+    })
+    if (r?.protocolo) { protocolo.value = r.protocolo; idempotencyKey.value = ''; topo() }
     else erroGeral.value = 'Não foi possível enviar. Confira os dados e tente de novo.'
   } catch (e: any) {
     const status = e?.response?.status
-    if (status === 422 && e.data?.erros) Object.assign(erros, e.data.erros)
+    const body = e?.response?._data ?? e?.data
+    if (status === 422 && body?.erros) Object.assign(erros, body.erros)
     erroGeral.value = status === 429
       ? 'Muitos envios em pouco tempo. Aguarde alguns minutos e tente de novo.'
-      : 'Não foi possível enviar agora. Verifique sua internet e tente de novo. Seus dados continuam preenchidos.'
+      : status === 400
+        ? 'A solicitação não pôde ser entendida. Confira os dados e tente novamente.'
+        : status === 422
+          ? 'Confira os campos destacados antes de enviar novamente.'
+          : 'Não foi possível enviar agora. Verifique sua internet e tente de novo. Seus dados continuam preenchidos.'
   } finally {
     enviando.value = false
   }

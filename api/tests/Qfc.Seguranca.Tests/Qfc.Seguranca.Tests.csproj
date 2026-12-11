@@ -22,4 +22,8 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Qfc.Compartilhado\Qfc.Compartilhado.csproj" />
+  </ItemGroup>
+
 </Project>
