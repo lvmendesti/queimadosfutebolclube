@@ -15,6 +15,9 @@ using Qfc.Admin.Api;
 
 if (args.Length > 0 && args[0].Equals("criar-admin", StringComparison.OrdinalIgnoreCase))
 {
+    var ambienteComando = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+    if (!string.Equals(ambienteComando, "Development", StringComparison.OrdinalIgnoreCase) && !string.Equals(ambienteComando, "LocalProd", StringComparison.OrdinalIgnoreCase))
+        throw new InvalidOperationException("O comando criar-admin só pode ser executado em Development ou LocalProd.");
     await AdminBootstrapper.CriarAsync(args[1..]);
     return;
 }
