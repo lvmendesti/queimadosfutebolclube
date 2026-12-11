@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import AppLayout from '../components/AppLayout.vue'
 import { http } from '../api/http'
 import { useToast } from '../composables/useToast'
+import { somenteLeitura } from '../config'
 const usuarios = ref<any[]>([]); const form = ref({ nome: '', email: '', telefone: '', perfil: 'Secretaria' }); const senha = ref(''); const erro = ref('')
 const toast = useToast()
 async function carregar() { usuarios.value = await http('/api/usuarios') }

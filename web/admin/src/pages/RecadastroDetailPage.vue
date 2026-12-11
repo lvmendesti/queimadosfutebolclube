@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppLayout from '../components/AppLayout.vue'
 import { http } from '../api/http'
+import { somenteLeitura } from '../config'
 const route = useRoute(); const router = useRouter(); const item = ref<any>(); const carregando = ref(true); const erro = ref(''); const novoStatus = ref(''); const observacao = ref('')
 async function carregar() { try { item.value = await http('/api/recadastramentos/' + route.params.id); novoStatus.value = item.value.status } catch (e) { erro.value = e instanceof Error ? e.message : 'Falha ao carregar detalhe.' } finally { carregando.value = false } }
 async function salvar() { if ((novoStatus.value === 'SolicitarCorrecao' || novoStatus.value === 'Rejeitado') && !observacao.value.trim()) { erro.value = 'A observaÃ§Ã£o Ã© obrigatÃ³ria para este status.'; return } if (!confirm('Confirmar alteraÃ§Ã£o de status?')) return; await http('/api/recadastramentos/' + route.params.id + '/status', { method: 'PATCH', body: JSON.stringify({ status: novoStatus.value, observacao: observacao.value || null }) }); await carregar() }

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import AppLayout from '../components/AppLayout.vue'
 import { useAuthStore } from '../stores/auth'
+import { somenteLeitura } from '../config'
 const auth = useAuthStore(); const atual = ref(''); const nova = ref(''); const erro = ref(''); const sucesso = ref(false); const forca = computed(() => nova.value.length >= 16 ? 'Forte' : nova.value.length >= 12 ? 'Boa' : 'Fraca')
 async function salvar() { try { await auth.trocarSenha(atual.value, nova.value); sucesso.value = true } catch { erro.value = 'Não foi possível trocar a senha.' } }
 </script>

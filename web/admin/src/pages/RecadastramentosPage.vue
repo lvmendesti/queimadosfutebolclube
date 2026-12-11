@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import AppLayout from '../components/AppLayout.vue'
 import { http, HttpError } from '../api/http'
 import { useAuthStore } from '../stores/auth'
+import { somenteLeitura } from '../config'
 
 const auth = useAuthStore()
 const itens = ref<any[]>([]); const total = ref(0); const carregando = ref(false); const erro = ref(''); const pagina = ref(1); const busca = ref(''); const status = ref(''); const tamanho = 20
@@ -11,7 +12,7 @@ async function carregar() { carregando.value = true; erro.value = ''; try { cons
 function filtrar() { pagina.value = 1; carregar() }
 function anterior() { if (pagina.value > 1) { pagina.value--; carregar() } }
 function proxima() { if (pagina.value * tamanho < total.value) { pagina.value++; carregar() } }
-function exportar() { if (window.confirm('Exportar todos os recadastramentos em CSV?')) window.location.href = '/api/recadastramentos/exportar.csv' }
+function exportar() { if (somenteLeitura) return; if (window.confirm('Exportar todos os recadastramentos em CSV?')) window.location.href = '/api/recadastramentos/exportar.csv' }
 function badge(value: string) { return value.replace('EmAnalise', 'Em análise').replace('SolicitarCorrecao', 'Correção solicitada') }
 onMounted(carregar)
 </script>
