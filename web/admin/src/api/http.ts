@@ -5,7 +5,7 @@ let csrf = ''
 export class HttpError extends Error { constructor(public status: number, message: string) { super(message) } }
 export async function refreshCsrf() { const response = await fetch('/api/auth/csrf', { credentials: 'include' }); if (!response.ok) throw new HttpError(response.status, 'Não foi possível iniciar a sessão.'); csrf = (await response.json()).token }
 export async function http<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const method = (init.method ?? 'GET').toUpperCase(); const mutante = ['POST', 'PATCH', 'PUT', 'DELETE'].includes(method); const authPermitida = path.startsWith('/api/auth/') && !path.includes('/trocar-senha')
+  const method = (init.method ?? 'GET').toUpperCase(); const mutante = ['POST', 'PATCH', 'PUT', 'DELETE'].includes(method); const authPermitida = path.startsWith('/api/auth/')
   if (somenteLeitura && mutante && !authPermitida) throw new HttpError(405, 'Modo local somente leitura: alteração bloqueada.')
   if (mutante && !csrf) await refreshCsrf()
   const headers = new Headers(init.headers); headers.set('Content-Type', 'application/json'); if (mutante) headers.set('X-CSRF-TOKEN', csrf)
