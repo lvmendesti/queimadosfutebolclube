@@ -22,6 +22,14 @@ public sealed class SociosDbContext(DbContextOptions<SociosDbContext> options) :
             entity.Property(x => x.PoliticaPrivacidadeVersao).HasMaxLength(32).IsRequired();
             entity.Property(x => x.StatusObservacao).HasMaxLength(1000);
             entity.Property(x => x.ObservacoesInternasCriptografada).HasColumnName("observacoes_internas_criptografada").HasMaxLength(4000);
+            entity.Property(x => x.AssociadoId).HasColumnName("associado_id");
+            entity.Property(x => x.AprovacaoTipoTituloId).HasColumnName("aprovacao_tipo_titulo_id");
+            entity.Property(x => x.AprovacaoNumeroTituloCriptografado).HasColumnName("aprovacao_numero_titulo_criptografado").HasMaxLength(256);
+            entity.Property(x => x.AprovacaoEmAndamento).HasColumnName("aprovacao_em_andamento");
+            entity.Property(x => x.AprovacaoChave).HasColumnName("aprovacao_chave").HasMaxLength(200);
+            entity.Property(x => x.AprovacaoPayloadCriptografado).HasColumnName("aprovacao_payload_criptografado").HasMaxLength(16000);
+            entity.Property(x => x.UltimaFalhaAprovacao).HasColumnName("ultima_falha_aprovacao").HasMaxLength(1000);
+            entity.Property(x => x.UltimaFalhaAprovacaoEm).HasColumnName("ultima_falha_aprovacao_em");
             entity.HasOne(x => x.Titular).WithOne(x => x.Recadastramento).HasForeignKey<RecadastramentoTitular>(x => x.RecadastramentoId).OnDelete(DeleteBehavior.Cascade);
             entity.HasOne(x => x.Endereco).WithOne(x => x.Recadastramento).HasForeignKey<RecadastramentoEndereco>(x => x.RecadastramentoId).OnDelete(DeleteBehavior.Cascade);
             entity.HasMany(x => x.Dependentes).WithOne(x => x.Recadastramento).HasForeignKey(x => x.RecadastramentoId).OnDelete(DeleteBehavior.Cascade);

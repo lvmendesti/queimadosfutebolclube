@@ -35,6 +35,7 @@ builder.Services.AddSingleton<IFieldProtector>(_ => AesGcmFieldProtector.FromBas
 builder.Services.AddScoped<AuditoriaService>();
 builder.Services.AddScoped<CanalEmail>();
 builder.Services.AddScoped<CanalWhatsApp>();
+builder.Services.AddHttpClient<AssociadosClient>(client => client.BaseAddress = new Uri(builder.Configuration["QFC_ASSOCIADOS_API_URL"] ?? throw new InvalidOperationException("QFC_ASSOCIADOS_API_URL não configurada.")));
 builder.Services.AddSingleton<IPasswordHasher<UsuarioAdmin>, PasswordHasher<UsuarioAdmin>>();
 builder.Services.AddAntiforgery(options =>
 {
@@ -139,6 +140,8 @@ app.MapGet("/api/ambiente", (IWebHostEnvironment environment) => Results.Ok(new
 })).AllowAnonymous();
 app.MapAuthEndpoints();
 app.MapAdminRecadastramentoEndpoints();
+app.MapApprovalEndpoints();
+app.MapTipoTituloEndpoints();
 app.MapAdminPainelEndpoints();
 app.MapUsuarioEndpoints();
 

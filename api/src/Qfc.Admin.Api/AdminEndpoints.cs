@@ -56,7 +56,7 @@ public static class AdminEndpoints
         var usuarios = await admin.Usuarios.AsNoTracking().Where(x => usuarioIds.Contains(x.Id.ToString())).ToDictionaryAsync(x => x.Id.ToString(), x => x.Nome, ct);
         return Results.Ok(new
         {
-            item.Id, item.Protocolo, status = item.Status.ToString(), item.RecebidoEm, item.StatusAlteradoEm, item.StatusObservacao, observacaoInterna = Optional(protector, item.ObservacoesInternasCriptografada),
+            item.Id, item.Protocolo, status = item.Status.ToString(), item.RecebidoEm, item.StatusAlteradoEm, item.StatusObservacao, item.AssociadoId, item.AprovacaoTipoTituloId, aprovacaoEmAndamento = item.AprovacaoEmAndamento == true, aprovacaoNumeroTitulo = Optional(protector, item.AprovacaoNumeroTituloCriptografado), ultimaFalhaAprovacao = item.UltimaFalhaAprovacao, observacaoInterna = Optional(protector, item.ObservacoesInternasCriptografada),
             titular = new { nome = protector.Unprotect(item.Titular.NomeCriptografado), dataNascimento = protector.Unprotect(item.Titular.DataNascimentoCriptografada), cpf = Optional(protector, item.Titular.CpfCriptografado), email = Optional(protector, item.Titular.EmailCriptografado), telefone = protector.Unprotect(item.Titular.TelefoneCriptografado), item.Titular.Whatsapp, titulo = Optional(protector, item.Titular.NumeroTituloCriptografado), item.Titular.CategoriaTitulo },
             endereco = new { cep = protector.Unprotect(item.Endereco.CepCriptografado), logradouro = protector.Unprotect(item.Endereco.LogradouroCriptografado), numero = protector.Unprotect(item.Endereco.NumeroCriptografado), complemento = Optional(protector, item.Endereco.ComplementoCriptografado), bairro = protector.Unprotect(item.Endereco.BairroCriptografado), cidade = protector.Unprotect(item.Endereco.CidadeCriptografada), uf = protector.Unprotect(item.Endereco.UfCriptografada) },
             dependentes = item.Dependentes.Select(x => new { nome = protector.Unprotect(x.NomeCriptografado), x.Parentesco, dataNascimento = protector.Unprotect(x.DataNascimentoCriptografada) }),
@@ -69,8 +69,9 @@ public static class AdminEndpoints
     private static async Task<IResult> AlterarStatusAsync(Guid id, AlterarStatusRequest request, SociosDbContext db, AuditoriaService auditoria, HttpContext context, IAntiforgery antiforgery, CancellationToken ct)
     {
         await antiforgery.ValidateRequestAsync(context);
-        if (!Enum.TryParse<StatusRecadastramento>(request.Status, true, out var status) || request.Observacao?.Length > 1000 || ((status is StatusRecadastramento.SolicitarCorrecao or StatusRecadastramento.Rejeitado) && string.IsNullOrWhiteSpace(request.Observacao))) return Results.ValidationProblem(new Dictionary<string, string[]> { ["status"] = ["Status inválido ou observação obrigatória."] }, statusCode: 422);
+        if (!Enum.TryParse<StatusRecadastramento>(request.Status, true, out var status) || status == StatusRecadastramento.Aprovado || request.Observacao?.Length > 1000 || ((status is StatusRecadastramento.SolicitarCorrecao or StatusRecadastramento.Rejeitado) && string.IsNullOrWhiteSpace(request.Observacao))) return Results.ValidationProblem(new Dictionary<string, string[]> { ["status"] = ["Status inválido, aprovação deve usar a ação de aprovação, ou observação obrigatória."] }, statusCode: 422);
         var item = await db.Recadastramentos.FindAsync([id], ct); if (item is null) return Results.NotFound();
+        if (item.AprovacaoEmAndamento == true) return Results.Conflict(new { codigo = "APROVACAO_EM_ANDAMENTO", mensagem = "A edição está bloqueada enquanto a aprovação aguarda resposta." });
         var usuarioId = context.User.FindFirstValue(ClaimTypes.NameIdentifier); if (string.IsNullOrWhiteSpace(usuarioId)) return Results.Unauthorized();
         var anterior = item.Status; var agora = DateTimeOffset.UtcNow; item.Status = status; item.StatusAlteradoEm = agora; item.StatusObservacao = request.Observacao?.Trim(); db.RecadastramentoHistoricos.Add(new RecadastramentoHistorico { Id = Guid.NewGuid(), RecadastramentoId = id, StatusAnterior = anterior, StatusNovo = status, Observacao = item.StatusObservacao, AlteradoPor = usuarioId, AlteradoEm = agora }); await db.SaveChangesAsync(ct); await auditoria.RegistrarAsync(context, "mudanca_status", id.ToString(), ct); return Results.NoContent();
     }
@@ -80,6 +81,7 @@ public static class AdminEndpoints
         await antiforgery.ValidateRequestAsync(context);
         var usuarioId = context.User.FindFirstValue(ClaimTypes.NameIdentifier); if (string.IsNullOrWhiteSpace(usuarioId)) return Results.Unauthorized();
         var item = await db.Recadastramentos.Include(x => x.Titular).Include(x => x.Endereco).SingleOrDefaultAsync(x => x.Id == id, ct); if (item is null) return Results.NotFound();
+        if (item.AprovacaoEmAndamento == true) return Results.Conflict(new { codigo = "APROVACAO_EM_ANDAMENTO", mensagem = "A edição está bloqueada enquanto a aprovação aguarda resposta." });
         var alterados = new List<string>();
         Atualizar(item.Titular.NomeCriptografado, request.Nome, protector, value => { item.Titular.NomeCriptografado = protector.Protect(value); item.Titular.NomeIndice = protector.BlindIndex(Normalizar(value)); alterados.Add("nome"); });
         AtualizarOpcional(item.Titular.CpfCriptografado, request.Cpf, protector, value => { item.Titular.CpfCriptografado = OptionalProtect(protector, value); item.Titular.CpfIndice = OptionalIndex(protector, value); alterados.Add("cpf"); });

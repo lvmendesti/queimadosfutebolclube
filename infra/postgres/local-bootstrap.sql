@@ -1,4 +1,8 @@
 \set ON_ERROR_STOP on
+SELECT 'CREATE DATABASE qfc_associados' WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'qfc_associados')\gexec
+SELECT 'CREATE ROLE app_associados LOGIN' WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'app_associados')\gexec
+ALTER ROLE app_associados WITH PASSWORD 'associados_local_dev';
+GRANT CONNECT ON DATABASE qfc_associados TO app_associados;
 SELECT 'CREATE DATABASE qfc_conteudo' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'qfc_conteudo')\gexec
 SELECT 'CREATE DATABASE qfc_socios' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'qfc_socios')\gexec
 SELECT 'CREATE DATABASE qfc_financeiro' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'qfc_financeiro')\gexec

@@ -28,6 +28,33 @@ namespace Qfc.Socios.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("AprovacaoChave")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("aprovacao_chave");
+
+                    b.Property<bool?>("AprovacaoEmAndamento")
+                        .HasColumnType("boolean")
+                        .HasColumnName("aprovacao_em_andamento");
+
+                    b.Property<string>("AprovacaoNumeroTituloCriptografado")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("aprovacao_numero_titulo_criptografado");
+
+                    b.Property<string>("AprovacaoPayloadCriptografado")
+                        .HasMaxLength(16000)
+                        .HasColumnType("character varying(16000)")
+                        .HasColumnName("aprovacao_payload_criptografado");
+
+                    b.Property<Guid?>("AprovacaoTipoTituloId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("aprovacao_tipo_titulo_id");
+
+                    b.Property<Guid?>("AssociadoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("associado_id");
+
                     b.Property<DateTimeOffset>("ConsentimentoEm")
                         .HasColumnType("timestamp with time zone");
 
@@ -62,6 +89,15 @@ namespace Qfc.Socios.Migrations
                     b.Property<string>("StatusObservacao")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("UltimaFalhaAprovacao")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("ultima_falha_aprovacao");
+
+                    b.Property<DateTimeOffset?>("UltimaFalhaAprovacaoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ultima_falha_aprovacao_em");
 
                     b.HasKey("Id");
 

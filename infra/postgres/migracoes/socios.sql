@@ -259,3 +259,74 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211212955_ControleAprovacaoAssociado') THEN
+    ALTER TABLE recadastramentos ADD aprovacao_chave character varying(200);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211212955_ControleAprovacaoAssociado') THEN
+    ALTER TABLE recadastramentos ADD aprovacao_em_andamento boolean;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211212955_ControleAprovacaoAssociado') THEN
+    ALTER TABLE recadastramentos ADD aprovacao_numero_titulo_criptografado character varying(256);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211212955_ControleAprovacaoAssociado') THEN
+    ALTER TABLE recadastramentos ADD aprovacao_payload_criptografado character varying(16000);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211212955_ControleAprovacaoAssociado') THEN
+    ALTER TABLE recadastramentos ADD aprovacao_tipo_titulo_id uuid;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211212955_ControleAprovacaoAssociado') THEN
+    ALTER TABLE recadastramentos ADD associado_id uuid;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211212955_ControleAprovacaoAssociado') THEN
+    ALTER TABLE recadastramentos ADD ultima_falha_aprovacao character varying(1000);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211212955_ControleAprovacaoAssociado') THEN
+    ALTER TABLE recadastramentos ADD ultima_falha_aprovacao_em timestamp with time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211212955_ControleAprovacaoAssociado') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261211212955_ControleAprovacaoAssociado', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+GRANT USAGE ON SCHEMA public TO app_socios;
+GRANT SELECT, INSERT, UPDATE ON TABLE recadastramentos, recadastramento_titulares, recadastramento_enderecos, recadastramento_dependentes, recadastramento_historico TO app_socios;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO app_socios;
+

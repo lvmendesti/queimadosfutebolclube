@@ -29,6 +29,14 @@ public sealed class Recadastramento
     public DateTimeOffset? StatusAlteradoEm { get; set; }
     public string? StatusObservacao { get; set; }
     public string? ObservacoesInternasCriptografada { get; set; }
+    public Guid? AssociadoId { get; set; }
+    public Guid? AprovacaoTipoTituloId { get; set; }
+    public string? AprovacaoNumeroTituloCriptografado { get; set; }
+    public bool? AprovacaoEmAndamento { get; set; }
+    public string? AprovacaoChave { get; set; }
+    public string? AprovacaoPayloadCriptografado { get; set; }
+    public string? UltimaFalhaAprovacao { get; set; }
+    public DateTimeOffset? UltimaFalhaAprovacaoEm { get; set; }
     public string IdempotencyKeyHash { get; set; } = string.Empty;
     public RecadastramentoTitular Titular { get; set; } = new();
     public RecadastramentoEndereco Endereco { get; set; } = new();
