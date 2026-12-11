@@ -14,7 +14,7 @@ public static class AdminEndpoints
 {
     public static void MapAdminRecadastramentoEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var group = endpoints.MapGroup("/api/recadastramentos");
+        var group = endpoints.MapGroup("/api/recadastramentos").RequireAuthorization();
         group.MapGet("", ListarAsync).RequireAuthorization("ListaRecadastramentos");
         group.MapGet("/{id:guid}", DetalharAsync).RequireAuthorization("Secretaria");
         group.MapMethods("/{id:guid}/status", ["PATCH"], AlterarStatusAsync).RequireAuthorization("Secretaria");
@@ -78,8 +78,8 @@ public static class AdminEndpoints
 
     public static void MapAdminPainelEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGet("/api/painel/resumo", async (SociosDbContext db, CancellationToken ct) => Results.Ok(new { porStatus = await db.Recadastramentos.AsNoTracking().GroupBy(x => x.Status).Select(x => new { status = x.Key.ToString(), total = x.Count() }).ToListAsync(ct), porDia = await db.Recadastramentos.AsNoTracking().GroupBy(x => x.RecebidoEm.Date).OrderBy(x => x.Key).Select(x => new { dia = x.Key, total = x.Count() }).ToListAsync(ct) })).RequireAuthorization("Diretoria");
-        endpoints.MapGet("/api/auditoria", async (AuditoriaDbContext db, CancellationToken ct) => Results.Ok(await db.Eventos.AsNoTracking().OrderByDescending(x => x.Quando).Take(200).ToListAsync(ct))).RequireAuthorization("Administrador");
+        endpoints.MapGet("/api/painel/resumo", async (SociosDbContext db, CancellationToken ct) => Results.Ok(new { porStatus = await db.Recadastramentos.AsNoTracking().GroupBy(x => x.Status).Select(x => new { status = x.Key.ToString(), total = x.Count() }).ToListAsync(ct), porDia = await db.Recadastramentos.AsNoTracking().GroupBy(x => x.RecebidoEm.Date).OrderBy(x => x.Key).Select(x => new { dia = x.Key, total = x.Count() }).ToListAsync(ct) })).RequireAuthorization().RequireAuthorization("Diretoria");
+        endpoints.MapGet("/api/auditoria", async (AuditoriaDbContext db, CancellationToken ct) => Results.Ok(await db.Eventos.AsNoTracking().OrderByDescending(x => x.Quando).Take(200).ToListAsync(ct))).RequireAuthorization().RequireAuthorization("Administrador");
     }
 
     private static string? Optional(IFieldProtector protector, string? value) => string.IsNullOrWhiteSpace(value) ? null : protector.Unprotect(value);

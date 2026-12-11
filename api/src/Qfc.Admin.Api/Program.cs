@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -58,6 +59,14 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 });
 builder.Services.AddAuthorization(options =>
 {
+    var senhaTemporaria = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().RequireAssertion(context =>
+    {
+        var http = context.Resource as HttpContext;
+        var deveTrocar = bool.TryParse(context.User.FindFirstValue("deve_trocar_senha"), out var valor) && valor;
+        return !deveTrocar || http is null || SenhaTemporariaPolicy.PodeAcessar(http.Request.Path);
+    }).Build();
+    options.DefaultPolicy = senhaTemporaria;
+    options.FallbackPolicy = senhaTemporaria;
     options.AddPolicy("Administrador", p => p.RequireClaim(ClaimTypes.Role, nameof(PerfilAdmin.Administrador)));
     options.AddPolicy("Secretaria", p => p.RequireClaim(ClaimTypes.Role, nameof(PerfilAdmin.Secretaria), nameof(PerfilAdmin.Administrador)));
     options.AddPolicy("Diretoria", p => p.RequireClaim(ClaimTypes.Role, nameof(PerfilAdmin.Diretoria), nameof(PerfilAdmin.Administrador)));
