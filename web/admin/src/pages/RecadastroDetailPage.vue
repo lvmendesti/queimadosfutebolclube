@@ -1,68 +1,35 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppLayout from '../components/AppLayout.vue'
 import { http } from '../api/http'
 import { somenteLeitura } from '../config'
 
-const route = useRoute()
-const router = useRouter()
-const item = ref<any>()
-const carregando = ref(true)
-const erro = ref('')
-const novoStatus = ref('')
-const observacao = ref('')
+const route = useRoute(); const router = useRouter(); const item = ref<any>(); const carregando = ref(true); const erro = ref(''); const cpfRevelado = ref(false); const salvando = ref(false)
+const novoStatus = ref(''); const observacao = ref('')
+const form = reactive({ nome: '', cpf: '', email: '', telefone: '', numeroTitulo: '', categoriaTitulo: '', cep: '', logradouro: '', numero: '', complemento: '', bairro: '', cidade: '', uf: '', observacaoInterna: '' })
+const statusLabel: Record<string, string> = { Recebido: 'Recebido', EmAnalise: 'Em análise', SolicitarCorrecao: 'Pendente', Aprovado: 'Aprovado', Rejeitado: 'Rejeitado', ConvertidoEmSocio: 'Convertido em sócio', Cancelado: 'Cancelado' }
+const statusOptions = Object.entries(statusLabel)
 
-const statusLabel: Record<string, string> = {
-  Recebido: 'Recebido',
-  EmAnalise: 'Em análise',
-  SolicitarCorrecao: 'Correção solicitada',
-  Aprovado: 'Aprovado',
-  Rejeitado: 'Rejeitado',
-  ConvertidoEmSocio: 'Convertido em sócio',
-  Cancelado: 'Cancelado'
-}
-
+const nomeNormalizado = computed(() => normalizarNome(item.value?.titular?.nome ?? ''))
+const titulo = computed(() => { const principal = item.value?.titular?.titulo?.trim(); const categoria = item.value?.titular?.categoriaTitulo?.trim(); return principal && categoria ? `${principal} · ${categoria}` : principal || categoria || 'Não informado' })
+const cpfExibido = computed(() => cpfRevelado.value ? formatarCpf(item.value?.titular?.cpf) : mascararCpf(item.value?.titular?.cpf))
+const idade = computed(() => idadeDe(item.value?.titular?.dataNascimento))
 function rotuloStatus(status: string) { return statusLabel[status] ?? status }
-
-async function carregar() {
-  try {
-    item.value = await http('/api/recadastramentos/' + route.params.id)
-    novoStatus.value = item.value.status
-  } catch (e) {
-    erro.value = e instanceof Error ? e.message : 'Não foi possível carregar o recadastramento.'
-  } finally { carregando.value = false }
-}
-
-async function salvar() {
-  if ((novoStatus.value === 'SolicitarCorrecao' || novoStatus.value === 'Rejeitado') && !observacao.value.trim()) {
-    erro.value = 'A observação é obrigatória para solicitar correção ou rejeitar o recadastramento.'
-    return
-  }
-  if (!window.confirm('Deseja confirmar a alteração de status?')) return
-  await http('/api/recadastramentos/' + route.params.id + '/status', { method: 'PATCH', body: JSON.stringify({ status: novoStatus.value, observacao: observacao.value || null }) })
-  await carregar()
-}
-
-async function copiar(valor: string) { await navigator.clipboard?.writeText(valor) }
+function normalizarNome(value: string) { return value.toLocaleLowerCase('pt-BR').replace(/(^|[\s'-])([a-zà-ÿ])/g, (_, inicio, letra) => inicio + letra.toLocaleUpperCase('pt-BR')) }
+function formatarData(value?: string) { if (!value) return 'Não informado'; const data = new Date(value.length === 10 ? `${value}T00:00:00` : value); return Number.isNaN(data.getTime()) ? 'Não informado' : data.toLocaleDateString('pt-BR') }
+function idadeDe(value?: string) { if (!value) return ''; const nascimento = new Date(`${value.slice(0, 10)}T00:00:00`); if (Number.isNaN(nascimento.getTime())) return ''; const hoje = new Date(); let idade = hoje.getFullYear() - nascimento.getFullYear(); if (hoje < new Date(hoje.getFullYear(), nascimento.getMonth(), nascimento.getDate())) idade--; return `${idade} anos` }
+function apenasDigitos(value?: string) { return (value ?? '').replace(/\D/g, '') }
+function formatarCpf(value?: string) { const d = apenasDigitos(value); return d.length === 11 ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : value || 'Não informado' }
+function mascararCpf(value?: string) { const d = apenasDigitos(value); return d.length === 11 ? `***.***.***-${d.slice(-2)}` : 'Não informado' }
+function formatarTelefone(value?: string) { const d = apenasDigitos(value).replace(/^55/, ''); return d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : value || 'Não informado' }
+function formatarCep(value?: string) { const d = apenasDigitos(value); return d.length === 8 ? `${d.slice(0, 5)}-${d.slice(5)}` : value || 'Não informado' }
+function copiar(valor?: string) { if (valor) navigator.clipboard?.writeText(valor) }
+function preencherForm() { const t = item.value.titular; const e = item.value.endereco; Object.assign(form, { nome: t.nome ?? '', cpf: t.cpf ?? '', email: t.email ?? '', telefone: t.telefone ?? '', numeroTitulo: t.titulo ?? '', categoriaTitulo: t.categoriaTitulo ?? '', cep: e.cep ?? '', logradouro: e.logradouro ?? '', numero: e.numero ?? '', complemento: e.complemento ?? '', bairro: e.bairro ?? '', cidade: e.cidade ?? '', uf: e.uf ?? '', observacaoInterna: item.value.observacaoInterna ?? '' }) }
+async function carregar() { carregando.value = true; erro.value = ''; try { item.value = await http('/api/recadastramentos/' + route.params.id); novoStatus.value = item.value.status; preencherForm() } catch (e) { erro.value = e instanceof Error ? e.message : 'Não foi possível carregar o recadastramento.' } finally { carregando.value = false } }
+async function salvarStatus() { if ((novoStatus.value === 'SolicitarCorrecao' || novoStatus.value === 'Rejeitado') && !observacao.value.trim()) { erro.value = 'Informe o motivo para deixar o cadastro pendente ou rejeitá-lo.'; return } if (!window.confirm('Confirmar alteração de status?')) return; await http('/api/recadastramentos/' + route.params.id + '/status', { method: 'PATCH', body: JSON.stringify({ status: novoStatus.value, observacao: observacao.value || null }) }); observacao.value = ''; await carregar() }
+async function salvarDados() { if (!form.nome.trim() || !form.telefone.trim()) { erro.value = 'Nome e telefone são obrigatórios para salvar.'; return } if (!window.confirm('Salvar os dados e registrar a alteração no histórico?')) return; salvando.value = true; try { await http('/api/recadastramentos/' + route.params.id, { method: 'PATCH', body: JSON.stringify(form) }); await carregar() } catch (e) { erro.value = e instanceof Error ? e.message : 'Não foi possível salvar os dados.' } finally { salvando.value = false } }
 onMounted(carregar)
 </script>
 
-<template>
-  <AppLayout>
-    <button class="text-button back" @click="router.push('/recadastramentos')">← Voltar para recadastramentos</button>
-    <div v-if="carregando" class="card loading-line">Carregando dados do recadastramento…</div>
-    <p v-else-if="erro" class="error-banner">{{ erro }} <button @click="carregar">Tentar novamente</button></p>
-    <template v-else>
-      <div class="page-heading"><div><small class="eyebrow">Detalhes do recadastramento</small><h2>{{ item.protocolo }} <button class="icon-button" @click="copiar(item.protocolo)">Copiar protocolo</button></h2></div><span class="badge" :class="'status-' + item.status">{{ rotuloStatus(item.status) }}</span></div>
-      <div class="detail-grid">
-        <section class="card"><h3>Dados do titular</h3><dl><dt>Nome completo</dt><dd>{{ item.titular.nome }}</dd><dt>CPF</dt><dd>{{ item.titular.cpf }}</dd><dt>Data de nascimento</dt><dd>{{ item.titular.dataNascimento }}</dd><dt>Título</dt><dd>{{ item.titular.titulo }} · {{ item.titular.categoriaTitulo }}</dd></dl></section>
-        <section class="card"><h3>Contato</h3><dl><dt>E-mail</dt><dd>{{ item.titular.email }} <button class="icon-button" @click="copiar(item.titular.email)">Copiar</button></dd><dt>Telefone</dt><dd>{{ item.titular.telefone }} <button class="icon-button" @click="copiar(item.titular.telefone)">Copiar</button></dd></dl><a class="whatsapp" :href="'https://wa.me/' + item.titular.telefone.replace(/\D/g, '')" target="_blank" rel="noreferrer">Abrir conversa no WhatsApp</a></section>
-        <section class="card"><h3>Endereço</h3><p>{{ item.endereco.logradouro }}, {{ item.endereco.numero }}<br>{{ item.endereco.bairro }} · {{ item.endereco.cidade }}/{{ item.endereco.uf }} · {{ item.endereco.cep }}</p></section>
-        <section class="card"><h3>Dependentes</h3><p v-for="dependente in item.dependentes" :key="dependente.nome">{{ dependente.nome }} · {{ dependente.parentesco }} · {{ dependente.dataNascimento }}</p><p v-if="!item.dependentes.length" class="muted">Nenhum dependente informado.</p></section>
-        <section v-if="!somenteLeitura" class="card"><h3>Atualizar status</h3><label>Novo status<select v-model="novoStatus"><option v-for="(label, valor) in statusLabel" :key="valor" :value="valor">{{ label }}</option></select></label><label>Observação<textarea v-model="observacao" rows="4" placeholder="Obrigatória para correção ou rejeição" /></label><button class="primary" @click="salvar">Salvar alteração</button></section>
-        <section class="card"><h3>Histórico de status</h3><ul class="history"><li v-for="registro in item.historico" :key="registro.id"><strong>{{ registro.statusAnterior ? rotuloStatus(registro.statusAnterior) : 'Registro inicial' }} → {{ rotuloStatus(registro.statusNovo) }}</strong><span>{{ registro.observacao || 'Sem observação' }}</span><small>Alterado por {{ registro.usuario || 'usuário não identificado' }} em {{ new Date(registro.alteradoEm).toLocaleString('pt-BR') }}</small></li><li v-if="!item.historico?.length" class="empty">Nenhuma alteração registrada.</li></ul></section>
-      </div>
-    </template>
-  </AppLayout>
-</template>
+<template><AppLayout><button class="text-button back" @click="router.push('/recadastramentos')">← Voltar para recadastramentos</button><div v-if="carregando" class="card loading-line">Carregando dados do recadastramento…</div><p v-else-if="erro" class="error-banner">{{ erro }} <button @click="carregar">Tentar novamente</button></p><template v-else><div v-if="item.incompleto?.campos?.length" class="warning-banner"><strong>Cadastro incompleto</strong><span>Campos obrigatórios ausentes: {{ item.incompleto.campos.join(', ') }}.</span></div><div v-if="item.possivelDuplicidade?.cpf || item.possivelDuplicidade?.email" class="warning-banner"><strong>Possível duplicidade</strong><span>Já existe outro recadastramento com o mesmo {{ item.possivelDuplicidade.cpf ? 'CPF' : 'e-mail' }}. Confira antes de aprovar.</span></div><div class="page-heading"><div><small class="eyebrow">Detalhes do recadastramento</small><h2>{{ item.protocolo }} <button class="icon-button" @click="copiar(item.protocolo)">Copiar protocolo</button></h2><p class="muted">Recebido em {{ new Date(item.recebidoEm).toLocaleString('pt-BR') }}</p></div><span class="badge" :class="'status-' + item.status">{{ rotuloStatus(item.status) }}</span></div><div class="detail-grid"><section class="card"><h3>Dados do titular</h3><dl><dt>Nome completo</dt><dd>{{ nomeNormalizado }}</dd><dt>CPF</dt><dd>{{ cpfExibido }} <button v-if="item.titular.cpf" class="icon-button" @click="cpfRevelado = !cpfRevelado">{{ cpfRevelado ? 'Ocultar' : 'Revelar' }}</button></dd><dt>Data de nascimento</dt><dd>{{ formatarData(item.titular.dataNascimento) }} <span v-if="idade">· {{ idade }}</span></dd><dt>Título</dt><dd>{{ titulo }}</dd></dl></section><section class="card"><h3>Contato</h3><dl><dt>E-mail</dt><dd>{{ item.titular.email || 'Não informado' }} <button v-if="item.titular.email" class="icon-button" @click="copiar(item.titular.email)">Copiar</button></dd><dt>Telefone</dt><dd>{{ formatarTelefone(item.titular.telefone) }} <button v-if="item.titular.telefone" class="icon-button" @click="copiar(item.titular.telefone)">Copiar</button></dd></dl><a v-if="item.titular.telefone" class="whatsapp" :href="'https://wa.me/55' + apenasDigitos(item.titular.telefone).replace(/^55/, '')" target="_blank" rel="noreferrer">Abrir conversa no WhatsApp</a></section><section class="card"><h3>Endereço</h3><p>{{ item.endereco.logradouro || 'Não informado' }}, {{ item.endereco.numero || 's/n' }}<br>{{ item.endereco.bairro || 'Não informado' }} · {{ item.endereco.cidade || 'Não informado' }}/{{ item.endereco.uf || '--' }} · {{ formatarCep(item.endereco.cep) }}</p></section><section class="card"><h3>Dependentes</h3><p v-for="dependente in item.dependentes" :key="dependente.nome">{{ normalizarNome(dependente.nome) }} · {{ dependente.parentesco }} · {{ formatarData(dependente.dataNascimento) }}</p><p v-if="!item.dependentes.length" class="muted">Nenhum dependente informado.</p></section><section v-if="!somenteLeitura" class="card"><h3>Atualizar status</h3><label>Novo status<select v-model="novoStatus"><option v-for="[valor, label] in statusOptions" :key="valor" :value="valor">{{ label }}</option></select></label><label>Comentário ou motivo<textarea v-model="observacao" rows="4" placeholder="Obrigatório para Pendente ou Rejeitado" /></label><button class="primary" @click="salvarStatus">Salvar status</button></section><section v-if="!somenteLeitura" class="card"><h3>Editar dados e observação interna</h3><div class="form-grid"><input v-model="form.nome" aria-label="Nome completo" placeholder="Nome completo" /><input v-model="form.cpf" aria-label="CPF" placeholder="CPF" /><input v-model="form.email" type="email" aria-label="E-mail" placeholder="E-mail" /><input v-model="form.telefone" aria-label="Telefone" placeholder="Telefone" /><input v-model="form.numeroTitulo" aria-label="Número do título" placeholder="Número do título" /><input v-model="form.categoriaTitulo" aria-label="Categoria do título" placeholder="Categoria do título" /><input v-model="form.cep" aria-label="CEP" placeholder="CEP" /><input v-model="form.logradouro" aria-label="Logradouro" placeholder="Logradouro" /><input v-model="form.numero" aria-label="Número" placeholder="Número" /><input v-model="form.bairro" aria-label="Bairro" placeholder="Bairro" /><input v-model="form.cidade" aria-label="Cidade" placeholder="Cidade" /><input v-model="form.uf" aria-label="UF" placeholder="UF" /></div><label>Observações internas<textarea v-model="form.observacaoInterna" rows="4" placeholder="Visível apenas para a equipe administrativa" /></label><button class="primary" :disabled="salvando" @click="salvarDados">{{ salvando ? 'Salvando…' : 'Salvar dados' }}</button></section><section v-if="item.observacaoInterna" class="card"><h3>Observação interna</h3><p class="internal-note">{{ item.observacaoInterna }}</p></section><section class="card"><h3>Histórico</h3><ul class="history"><li v-for="registro in item.historico" :key="registro.id"><strong v-if="registro.tipo === 'Edicao'">Dados atualizados</strong><strong v-else>{{ registro.statusAnterior ? rotuloStatus(registro.statusAnterior) : 'Criação' }} → {{ rotuloStatus(registro.statusNovo) }}</strong><span>{{ registro.camposAlterados ? 'Campos: ' + registro.camposAlterados : registro.observacao || 'Sem comentário' }}</span><small>Por {{ registro.usuario || 'usuário não identificado' }} em {{ new Date(registro.alteradoEm).toLocaleString('pt-BR') }}</small></li><li v-if="!item.historico?.length" class="empty">Nenhuma alteração registrada.</li></ul></section></div></template></AppLayout></template>

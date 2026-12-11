@@ -128,16 +128,6 @@ BEGIN
 END $EF$;
 COMMIT;
 
-GRANT USAGE ON SCHEMA public TO app_socios;
-GRANT SELECT, INSERT, UPDATE ON TABLE
-    recadastramentos,
-    recadastramento_titulares,
-    recadastramento_enderecos,
-    recadastramento_dependentes,
-    recadastramento_historico
-TO app_socios;
-GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO app_socios;
-
 START TRANSACTION;
 
 DO $EF$
@@ -197,4 +187,130 @@ BEGIN
     END IF;
 END $EF$;
 COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    ALTER TABLE recadastramento_historico DROP CONSTRAINT "FK_recadastramento_historico_recadastramentos_RecadastramentoId";
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    ALTER TABLE recadastramento_historico RENAME COLUMN "Observacao" TO observacao;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    ALTER TABLE recadastramento_historico RENAME COLUMN "Id" TO id;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    ALTER TABLE recadastramento_historico RENAME COLUMN "StatusNovo" TO status_novo;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    ALTER TABLE recadastramento_historico RENAME COLUMN "StatusAnterior" TO status_anterior;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    ALTER TABLE recadastramento_historico RENAME COLUMN "RecadastramentoId" TO recadastramento_id;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    ALTER TABLE recadastramento_historico RENAME COLUMN "AlteradoPor" TO alterado_por;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    ALTER TABLE recadastramento_historico RENAME COLUMN "AlteradoEm" TO alterado_em;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    ALTER INDEX "IX_recadastramento_historico_RecadastramentoId_AlteradoEm" RENAME TO "IX_recadastramento_historico_recadastramento_id_alterado_em";
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    ALTER TABLE recadastramentos ADD observacoes_internas_criptografada character varying(4000);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    ALTER TABLE recadastramento_titulares ADD nome_indice character varying(64) NOT NULL DEFAULT '';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    ALTER TABLE recadastramento_historico ADD campos_alterados character varying(1000);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    ALTER TABLE recadastramento_historico ADD tipo character varying(32) NOT NULL DEFAULT '';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    CREATE INDEX "IX_recadastramento_titulares_nome_indice" ON recadastramento_titulares (nome_indice);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    ALTER TABLE recadastramento_historico ADD CONSTRAINT "FK_recadastramento_historico_recadastramentos_recadastramento_~" FOREIGN KEY (recadastramento_id) REFERENCES recadastramentos ("Id") ON DELETE CASCADE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261211202750_CamposEdicaoRecadastramento', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+GRANT USAGE ON SCHEMA public TO app_socios;
+GRANT SELECT, INSERT, UPDATE ON TABLE
+    recadastramentos,
+    recadastramento_titulares,
+    recadastramento_enderecos,
+    recadastramento_dependentes,
+    recadastramento_historico
+TO app_socios;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO app_socios;
 

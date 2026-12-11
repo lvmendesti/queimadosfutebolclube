@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Qfc.Compartilhado;
 using System.Globalization;
 using System.Security.Cryptography;
+using System.Text;
 
 namespace Qfc.Socios;
 
@@ -10,6 +11,7 @@ public enum StatusRecadastramento
     Recebido = 1,
     EmAnalise = 2,
     SolicitarCorrecao = 3,
+    Pendente = SolicitarCorrecao,
     Aprovado = 4,
     Rejeitado = 5,
     ConvertidoEmSocio = 6,
@@ -26,6 +28,7 @@ public sealed class Recadastramento
     public DateTimeOffset ConsentimentoEm { get; set; }
     public DateTimeOffset? StatusAlteradoEm { get; set; }
     public string? StatusObservacao { get; set; }
+    public string? ObservacoesInternasCriptografada { get; set; }
     public string IdempotencyKeyHash { get; set; } = string.Empty;
     public RecadastramentoTitular Titular { get; set; } = new();
     public RecadastramentoEndereco Endereco { get; set; } = new();
@@ -37,6 +40,7 @@ public sealed class RecadastramentoTitular
 {
     public Guid RecadastramentoId { get; set; }
     public string NomeCriptografado { get; set; } = string.Empty;
+    public string NomeIndice { get; set; } = string.Empty;
     public string DataNascimentoCriptografada { get; set; } = string.Empty;
     public string? CpfCriptografado { get; set; }
     public string? CpfIndice { get; set; }
@@ -80,6 +84,8 @@ public sealed class RecadastramentoHistorico
     public StatusRecadastramento? StatusAnterior { get; set; }
     public StatusRecadastramento StatusNovo { get; set; }
     public string? Observacao { get; set; }
+    public string Tipo { get; set; } = "Status";
+    public string? CamposAlterados { get; set; }
     public string? AlteradoPor { get; set; }
     public DateTimeOffset AlteradoEm { get; set; }
     public Recadastramento Recadastramento { get; set; } = null!;
@@ -109,7 +115,7 @@ public sealed class RecadastramentoService(SociosDbContext db, IFieldProtector p
             IdempotencyKeyHash = idempotencyHash,
             Titular = new RecadastramentoTitular
             {
-                NomeCriptografado = protector.Protect(command.Nome),
+                NomeCriptografado = protector.Protect(command.Nome), NomeIndice = protector.BlindIndex(Normalizar(command.Nome)),
                 DataNascimentoCriptografada = protector.Protect(command.DataNascimento.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
                 CpfCriptografado = ProtectOptional(command.Cpf), CpfIndice = IndexOptional(command.Cpf),
                 EmailCriptografado = ProtectOptional(command.Email), EmailIndice = IndexOptional(command.Email),
@@ -123,6 +129,7 @@ public sealed class RecadastramentoService(SociosDbContext db, IFieldProtector p
             },
             Dependentes = command.Dependentes.Select(x => new RecadastramentoDependente { Id = Guid.NewGuid(), NomeCriptografado = protector.Protect(x.Nome), Parentesco = x.Parentesco, DataNascimentoCriptografada = protector.Protect(x.DataNascimento.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)) }).ToList()
         };
+        item.Historico.Add(new RecadastramentoHistorico { Id = Guid.NewGuid(), RecadastramentoId = item.Id, StatusNovo = item.Status, Tipo = "Criacao", AlteradoPor = "sistema", AlteradoEm = agora, Observacao = "Recadastramento recebido pelo formulário público." });
         db.Recadastramentos.Add(item);
         await db.SaveChangesAsync(cancellationToken);
         return new RecadastramentoCriado(item.Protocolo, false);
@@ -130,4 +137,5 @@ public sealed class RecadastramentoService(SociosDbContext db, IFieldProtector p
 
     private string? ProtectOptional(string? value) => string.IsNullOrWhiteSpace(value) ? null : protector.Protect(value);
     private string? IndexOptional(string? value) => string.IsNullOrWhiteSpace(value) ? null : protector.BlindIndex(value);
+    private static string Normalizar(string value) => string.Join(' ', value.Trim().ToUpperInvariant().Normalize(NormalizationForm.FormD).Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)).Normalize(NormalizationForm.FormC);
 }

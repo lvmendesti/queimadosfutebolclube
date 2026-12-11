@@ -85,5 +85,6 @@ public sealed record LoginResponse(bool CodigoEnviado, bool DeveTrocarSenha, str
 public sealed record UsuarioSessao(Guid Id, string Nome, PerfilAdmin Perfil, bool DeveTrocarSenha);
 public sealed record RecadastramentoFiltro(string? Status, DateTimeOffset? De, DateTimeOffset? Ate, string? Busca, int Pagina = 1, int Tamanho = 20);
 public sealed record AlterarStatusRequest(string Status, string? Observacao);
+public sealed record EditarRecadastramentoRequest(string? Nome, string? Cpf, string? Email, string? Telefone, string? NumeroTitulo, string? CategoriaTitulo, string? Cep, string? Logradouro, string? Numero, string? Complemento, string? Bairro, string? Cidade, string? Uf, string? ObservacaoInterna);
 public sealed record CriarUsuarioRequest(string Nome, string Email, string? Telefone, string Perfil);
 public sealed record AlterarPerfilRequest(string Perfil);

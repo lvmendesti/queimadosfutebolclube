@@ -17,6 +17,7 @@ public static class AdminEndpoints
         var group = endpoints.MapGroup("/api/recadastramentos").RequireAuthorization();
         group.MapGet("", ListarAsync).RequireAuthorization("ListaRecadastramentos");
         group.MapGet("/{id:guid}", DetalharAsync).RequireAuthorization("Secretaria");
+        group.MapMethods("/{id:guid}", ["PATCH"], EditarAsync).RequireAuthorization("Secretaria");
         group.MapMethods("/{id:guid}/status", ["PATCH"], AlterarStatusAsync).RequireAuthorization("Secretaria");
         group.MapGet("/exportar.csv", ExportarAsync).RequireAuthorization("Administrador");
     }
@@ -35,7 +36,8 @@ public static class AdminEndpoints
             {
                 var valorBusca = new string(busca.Where(char.IsDigit).ToArray());
                 var indice = protector.BlindIndex(valorBusca.Length is 10 or 11 or 14 ? valorBusca : busca);
-                query = query.Where(x => x.Titular.CpfIndice == indice || x.Titular.EmailIndice == indice || x.Titular.TelefoneIndice == indice);
+                var nomeIndice = protector.BlindIndex(Normalizar(busca));
+                query = query.Where(x => x.Titular.CpfIndice == indice || x.Titular.EmailIndice == indice || x.Titular.TelefoneIndice == indice || x.Titular.NomeIndice == nomeIndice);
             }
         }
         var pagina = Math.Max(1, filtro.Pagina); var tamanho = Math.Clamp(filtro.Tamanho, 1, 100);
@@ -54,11 +56,13 @@ public static class AdminEndpoints
         var usuarios = await admin.Usuarios.AsNoTracking().Where(x => usuarioIds.Contains(x.Id.ToString())).ToDictionaryAsync(x => x.Id.ToString(), x => x.Nome, ct);
         return Results.Ok(new
         {
-            item.Id, item.Protocolo, status = item.Status.ToString(), item.RecebidoEm, item.StatusAlteradoEm, item.StatusObservacao,
+            item.Id, item.Protocolo, status = item.Status.ToString(), item.RecebidoEm, item.StatusAlteradoEm, item.StatusObservacao, observacaoInterna = Optional(protector, item.ObservacoesInternasCriptografada),
             titular = new { nome = protector.Unprotect(item.Titular.NomeCriptografado), dataNascimento = protector.Unprotect(item.Titular.DataNascimentoCriptografada), cpf = Optional(protector, item.Titular.CpfCriptografado), email = Optional(protector, item.Titular.EmailCriptografado), telefone = protector.Unprotect(item.Titular.TelefoneCriptografado), item.Titular.Whatsapp, titulo = Optional(protector, item.Titular.NumeroTituloCriptografado), item.Titular.CategoriaTitulo },
             endereco = new { cep = protector.Unprotect(item.Endereco.CepCriptografado), logradouro = protector.Unprotect(item.Endereco.LogradouroCriptografado), numero = protector.Unprotect(item.Endereco.NumeroCriptografado), complemento = Optional(protector, item.Endereco.ComplementoCriptografado), bairro = protector.Unprotect(item.Endereco.BairroCriptografado), cidade = protector.Unprotect(item.Endereco.CidadeCriptografada), uf = protector.Unprotect(item.Endereco.UfCriptografada) },
             dependentes = item.Dependentes.Select(x => new { nome = protector.Unprotect(x.NomeCriptografado), x.Parentesco, dataNascimento = protector.Unprotect(x.DataNascimentoCriptografada) }),
-            historico = item.Historico.OrderByDescending(x => x.AlteradoEm).Select(x => new { x.Id, statusAnterior = x.StatusAnterior.HasValue ? x.StatusAnterior.Value.ToString() : null, statusNovo = x.StatusNovo.ToString(), x.Observacao, usuario = x.AlteradoPor is not null && usuarios.TryGetValue(x.AlteradoPor, out var nome) ? nome : "Usuário não identificado", usuarioId = x.AlteradoPor, x.AlteradoEm })
+            incompleto = new { campos = CamposObrigatoriosAusentes(item, protector) },
+            possivelDuplicidade = new { cpf = item.Titular.CpfIndice is not null && await db.RecadastramentoTitulares.AnyAsync(x => x.RecadastramentoId != id && x.CpfIndice == item.Titular.CpfIndice, ct), email = item.Titular.EmailIndice is not null && await db.RecadastramentoTitulares.AnyAsync(x => x.RecadastramentoId != id && x.EmailIndice == item.Titular.EmailIndice, ct) },
+            historico = item.Historico.OrderByDescending(x => x.AlteradoEm).Select(x => new { x.Id, x.Tipo, x.CamposAlterados, statusAnterior = x.StatusAnterior.HasValue ? x.StatusAnterior.Value.ToString() : null, statusNovo = x.StatusNovo.ToString(), x.Observacao, usuario = x.AlteradoPor is not null && usuarios.TryGetValue(x.AlteradoPor, out var nome) ? nome : x.AlteradoPor == "sistema" ? "Sistema" : "Usuário não identificado", usuarioId = x.AlteradoPor, x.AlteradoEm })
         });
     }
 
@@ -69,6 +73,31 @@ public static class AdminEndpoints
         var item = await db.Recadastramentos.FindAsync([id], ct); if (item is null) return Results.NotFound();
         var usuarioId = context.User.FindFirstValue(ClaimTypes.NameIdentifier); if (string.IsNullOrWhiteSpace(usuarioId)) return Results.Unauthorized();
         var anterior = item.Status; var agora = DateTimeOffset.UtcNow; item.Status = status; item.StatusAlteradoEm = agora; item.StatusObservacao = request.Observacao?.Trim(); db.RecadastramentoHistoricos.Add(new RecadastramentoHistorico { Id = Guid.NewGuid(), RecadastramentoId = id, StatusAnterior = anterior, StatusNovo = status, Observacao = item.StatusObservacao, AlteradoPor = usuarioId, AlteradoEm = agora }); await db.SaveChangesAsync(ct); await auditoria.RegistrarAsync(context, "mudanca_status", id.ToString(), ct); return Results.NoContent();
+    }
+
+    private static async Task<IResult> EditarAsync(Guid id, EditarRecadastramentoRequest request, SociosDbContext db, IFieldProtector protector, AuditoriaService auditoria, HttpContext context, IAntiforgery antiforgery, CancellationToken ct)
+    {
+        await antiforgery.ValidateRequestAsync(context);
+        var usuarioId = context.User.FindFirstValue(ClaimTypes.NameIdentifier); if (string.IsNullOrWhiteSpace(usuarioId)) return Results.Unauthorized();
+        var item = await db.Recadastramentos.Include(x => x.Titular).Include(x => x.Endereco).SingleOrDefaultAsync(x => x.Id == id, ct); if (item is null) return Results.NotFound();
+        var alterados = new List<string>();
+        Atualizar(item.Titular.NomeCriptografado, request.Nome, protector, value => { item.Titular.NomeCriptografado = protector.Protect(value); item.Titular.NomeIndice = protector.BlindIndex(Normalizar(value)); alterados.Add("nome"); });
+        AtualizarOpcional(item.Titular.CpfCriptografado, request.Cpf, protector, value => { item.Titular.CpfCriptografado = OptionalProtect(protector, value); item.Titular.CpfIndice = OptionalIndex(protector, value); alterados.Add("cpf"); });
+        AtualizarOpcional(item.Titular.EmailCriptografado, request.Email, protector, value => { item.Titular.EmailCriptografado = OptionalProtect(protector, value); item.Titular.EmailIndice = OptionalIndex(protector, value); alterados.Add("email"); });
+        Atualizar(item.Titular.TelefoneCriptografado, request.Telefone, protector, value => { item.Titular.TelefoneCriptografado = protector.Protect(value); item.Titular.TelefoneIndice = protector.BlindIndex(value); alterados.Add("telefone"); });
+        AtualizarOpcional(item.Titular.NumeroTituloCriptografado, request.NumeroTitulo, protector, value => { item.Titular.NumeroTituloCriptografado = OptionalProtect(protector, value); alterados.Add("titulo"); });
+        if (request.CategoriaTitulo is not null && !string.Equals(item.Titular.CategoriaTitulo, request.CategoriaTitulo.Trim(), StringComparison.Ordinal)) { item.Titular.CategoriaTitulo = request.CategoriaTitulo.Trim(); alterados.Add("categoria_titulo"); }
+        Atualizar(item.Endereco.CepCriptografado, request.Cep, protector, value => { item.Endereco.CepCriptografado = protector.Protect(value); alterados.Add("cep"); });
+        Atualizar(item.Endereco.LogradouroCriptografado, request.Logradouro, protector, value => { item.Endereco.LogradouroCriptografado = protector.Protect(value); alterados.Add("logradouro"); });
+        Atualizar(item.Endereco.NumeroCriptografado, request.Numero, protector, value => { item.Endereco.NumeroCriptografado = protector.Protect(value); alterados.Add("numero"); });
+        AtualizarOpcional(item.Endereco.ComplementoCriptografado, request.Complemento, protector, value => { item.Endereco.ComplementoCriptografado = OptionalProtect(protector, value); alterados.Add("complemento"); });
+        Atualizar(item.Endereco.BairroCriptografado, request.Bairro, protector, value => { item.Endereco.BairroCriptografado = protector.Protect(value); alterados.Add("bairro"); });
+        Atualizar(item.Endereco.CidadeCriptografada, request.Cidade, protector, value => { item.Endereco.CidadeCriptografada = protector.Protect(value); alterados.Add("cidade"); });
+        Atualizar(item.Endereco.UfCriptografada, request.Uf, protector, value => { item.Endereco.UfCriptografada = protector.Protect(value); alterados.Add("uf"); });
+        if (request.ObservacaoInterna is not null) { item.ObservacoesInternasCriptografada = OptionalProtect(protector, request.ObservacaoInterna.Trim()); alterados.Add("observacao_interna"); }
+        if (alterados.Count == 0) return Results.NoContent();
+        var agora = DateTimeOffset.UtcNow; db.RecadastramentoHistoricos.Add(new RecadastramentoHistorico { Id = Guid.NewGuid(), RecadastramentoId = id, StatusAnterior = item.Status, StatusNovo = item.Status, Tipo = "Edicao", CamposAlterados = string.Join(',', alterados), Observacao = "Dados atualizados no painel administrativo.", AlteradoPor = usuarioId, AlteradoEm = agora });
+        await db.SaveChangesAsync(ct); await auditoria.RegistrarAsync(context, "edicao_recadastramento", id.ToString(), ct); return Results.NoContent();
     }
 
     private static async Task<IResult> ExportarAsync(SociosDbContext db, IFieldProtector protector, AuditoriaService auditoria, HttpContext context, CancellationToken ct)
@@ -111,6 +140,37 @@ public static class AdminEndpoints
         return Results.Ok(new { pagina, tamanho, total, itens = eventos.Select(x => new { x.Id, x.Quando, x.Acao, x.RegistroId, usuario = x.UsuarioId is not null && nomes.TryGetValue(x.UsuarioId, out var nome) ? nome : "Sistema", x.Ip }) });
     }
 
+    private static void Atualizar(string atualProtegido, string? novo, IFieldProtector protector, Action<string> aplicar)
+    {
+        if (novo is null) return;
+        var valor = novo.Trim(); if (!string.Equals(protector.Unprotect(atualProtegido), valor, StringComparison.Ordinal)) aplicar(valor);
+    }
+
+    private static void AtualizarOpcional(string? atualProtegido, string? novo, IFieldProtector protector, Action<string> aplicar)
+    {
+        if (novo is null) return;
+        var valor = novo.Trim(); var atual = Optional(protector, atualProtegido) ?? string.Empty; if (!string.Equals(atual, valor, StringComparison.Ordinal)) aplicar(valor);
+    }
+
+    private static string? OptionalProtect(IFieldProtector protector, string value) => string.IsNullOrWhiteSpace(value) ? null : protector.Protect(value);
+    private static string? OptionalIndex(IFieldProtector protector, string value) => string.IsNullOrWhiteSpace(value) ? null : protector.BlindIndex(value);
+    private static List<string> CamposObrigatoriosAusentes(Recadastramento item, IFieldProtector protector)
+    {
+        var ausentes = new List<string>();
+        if (string.IsNullOrWhiteSpace(Optional(protector, item.Titular.CpfCriptografado))) ausentes.Add("CPF");
+        if (string.IsNullOrWhiteSpace(Optional(protector, item.Titular.EmailCriptografado))) ausentes.Add("e-mail");
+        if (string.IsNullOrWhiteSpace(protector.Unprotect(item.Titular.TelefoneCriptografado))) ausentes.Add("telefone");
+        if (string.IsNullOrWhiteSpace(Optional(protector, item.Titular.NumeroTituloCriptografado))) ausentes.Add("número do título");
+        if (string.IsNullOrWhiteSpace(protector.Unprotect(item.Endereco.CepCriptografado))) ausentes.Add("CEP");
+        if (string.IsNullOrWhiteSpace(protector.Unprotect(item.Endereco.LogradouroCriptografado))) ausentes.Add("logradouro");
+        if (string.IsNullOrWhiteSpace(protector.Unprotect(item.Endereco.NumeroCriptografado))) ausentes.Add("número");
+        if (string.IsNullOrWhiteSpace(protector.Unprotect(item.Endereco.BairroCriptografado))) ausentes.Add("bairro");
+        if (string.IsNullOrWhiteSpace(protector.Unprotect(item.Endereco.CidadeCriptografada))) ausentes.Add("cidade");
+        if (string.IsNullOrWhiteSpace(protector.Unprotect(item.Endereco.UfCriptografada))) ausentes.Add("UF");
+        return ausentes;
+    }
+
+    private static string Normalizar(string value) => string.Join(' ', value.Trim().ToUpperInvariant().Normalize(System.Text.NormalizationForm.FormD).Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)).Normalize(System.Text.NormalizationForm.FormC);
     private static string? Optional(IFieldProtector protector, string? value) => string.IsNullOrWhiteSpace(value) ? null : protector.Unprotect(value);
     private static string Mascarar(string value, int visiveis) => value.Length <= visiveis ? new string('*', value.Length) : new string('*', value.Length - visiveis) + value[^visiveis..];
     private static string MascararEmail(string value) { var at = value.IndexOf('@'); return at < 1 ? "***" : $"***{value[at..]}"; }
