@@ -22,7 +22,10 @@ if (args.Length > 0 && args[0].Equals("criar-admin", StringComparison.OrdinalIgn
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddHealthChecks();
-builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo("/keys"));
+var localProd = builder.Environment.IsEnvironment("LocalProd");
+var keysPath = builder.Configuration["QFC_DATA_PROTECTION_KEYS_PATH"] ?? (localProd ? Path.Combine(AppContext.BaseDirectory, "keys") : "/keys");
+Directory.CreateDirectory(keysPath);
+builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keysPath));
 builder.Services.AddDbContext<AdminDbContext>(options => options.UseNpgsql(builder.Configuration["QFC_ADMIN_CONNECTION"] ?? builder.Configuration.GetConnectionString("Admin")));
 builder.Services.AddDbContext<SociosDbContext>(options => options.UseNpgsql(builder.Configuration["QFC_SOCIOS_CONNECTION"] ?? builder.Configuration.GetConnectionString("Socios")));
 builder.Services.AddDbContext<AuditoriaDbContext>(options => options.UseNpgsql(builder.Configuration["QFC_AUDITORIA_CONNECTION"] ?? builder.Configuration.GetConnectionString("Auditoria")));
@@ -38,14 +41,14 @@ builder.Services.AddAntiforgery(options =>
     options.HeaderName = "X-CSRF-TOKEN";
     options.Cookie.Name = "qfc_admin_csrf";
     options.Cookie.HttpOnly = false;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SecurePolicy = localProd ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
     options.Cookie.SameSite = SameSiteMode.Strict;
 });
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
 {
     options.Cookie.Name = "qfc_admin_session";
     options.Cookie.HttpOnly = true;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SecurePolicy = localProd ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
     options.Cookie.SameSite = SameSiteMode.Strict;
     options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
     options.SlidingExpiration = true;
@@ -95,6 +98,17 @@ if (builder.Environment.IsDevelopment())
 
 var app = builder.Build();
 
+if (localProd && builder.Configuration.GetValue("QFC_APPLY_MIGRATIONS", true))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var db = scope.ServiceProvider.GetRequiredService<SociosDbContext>();
+    var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("LocalProdMigrations");
+    var pendentes = (await db.Database.GetPendingMigrationsAsync()).ToArray();
+    if (pendentes.Length == 0) LocalProdLog.NoPending(logger);
+    foreach (var migration in pendentes) LocalProdLog.Applying(logger, migration);
+    await db.Database.MigrateAsync();
+}
+
 app.UseForwardedHeaders();
 app.UseCors("admin");
 app.UseAuthentication();
@@ -118,9 +132,23 @@ if (app.Environment.IsDevelopment())
 
 app.MapHealthChecks("/health").AllowAnonymous();
 app.MapHealthChecks("/api/health").AllowAnonymous();
+app.MapGet("/api/ambiente", (IWebHostEnvironment environment) => Results.Ok(new
+{
+    ambiente = environment.EnvironmentName,
+    aviso = environment.IsEnvironment("LocalProd") ? "LOCAL → BANCO DE PRODUÇÃO" : null
+})).AllowAnonymous();
 app.MapAuthEndpoints();
 app.MapAdminRecadastramentoEndpoints();
 app.MapAdminPainelEndpoints();
 app.MapUsuarioEndpoints();
 
 app.Run();
+
+internal static partial class LocalProdLog
+{
+    [LoggerMessage(Level = LogLevel.Information, Message = "LocalProd: nenhuma migração pendente no banco de sócios.")]
+    public static partial void NoPending(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "LocalProd: aplicando migração {Migration} no banco de sócios.")]
+    public static partial void Applying(ILogger logger, string migration);
+}

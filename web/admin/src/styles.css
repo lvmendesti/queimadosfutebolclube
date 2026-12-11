@@ -18,3 +18,4 @@
 .dashboard-welcome h2 { margin: .2rem 0; font-family: Oswald, sans-serif; font-size: clamp(1.5rem, 3vw, 2.2rem); }
 .dashboard-welcome .muted { color: #e4e4e4; margin: 0; }
 @media (max-width: 460px) { .dashboard-welcome { padding: 1rem; } .dashboard-welcome img { width: 50px; height: 62px; } }
+.environment-banner { margin: .75rem 1.5rem 0; padding: .7rem 1rem; border: 1px solid #e0ad00; border-radius: 8px; background: #fff4c2; color: #5b4600; font-weight: 800; text-align: center; letter-spacing: .03em; }
