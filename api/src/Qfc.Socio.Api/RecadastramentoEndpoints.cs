@@ -4,14 +4,16 @@ namespace Qfc.Socio.Api;
 
 public static class RecadastramentoEndpoints
 {
-    public static RouteGroupBuilder MapRecadastramentoEndpoints(this IEndpointRouteBuilder endpoints)
+    public static RouteGroupBuilder MapRecadastramentoEndpoints(this IEndpointRouteBuilder endpoints, string privacyPolicyVersion)
     {
         var group = endpoints.MapGroup("/v1/recadastramentos")
             .RequireCors("recadastramento")
             .RequireRateLimiting("recadastramento");
 
-        group.MapPost("", CriarAsync)
+        group.MapPost("", (HttpContext httpContext, RecadastramentoRequest request, RecadastramentoService service, CancellationToken cancellationToken) =>
+            CriarAsync(httpContext, request, service, privacyPolicyVersion, cancellationToken))
             .Produces<RecadastramentoResponse>(202)
+            .ProducesValidationProblem(400)
             .ProducesValidationProblem(422)
             .Produces(429);
 
@@ -22,6 +24,7 @@ public static class RecadastramentoEndpoints
         HttpContext httpContext,
         RecadastramentoRequest request,
         RecadastramentoService service,
+        string privacyPolicyVersion,
         CancellationToken cancellationToken)
     {
         if (!string.IsNullOrWhiteSpace(request.Site)) return Results.Accepted();
@@ -45,7 +48,7 @@ public static class RecadastramentoEndpoints
             SomenteDigitos(titular.Endereco!.Cep), titular.Endereco.Logradouro.Trim(), titular.Endereco.Numero.Trim(), LimparOpcional(titular.Endereco.Complemento),
             titular.Endereco.Bairro.Trim(), titular.Endereco.Cidade.Trim(), titular.Endereco.Uf.Trim().ToUpperInvariant(),
             (request.Dependentes ?? []).Select(x => new DependenteCommand(x.Nome.Trim(), x.Parentesco.Trim(), x.DataNascimento)).ToArray(),
-            "2026-12-11", idempotencyKey);
+            privacyPolicyVersion, idempotencyKey);
 
         var criado = await service.CriarAsync(command, cancellationToken);
         return Results.Accepted($"/v1/recadastramentos/{criado.Protocolo}", new RecadastramentoResponse(criado.Protocolo));

@@ -7,7 +7,7 @@ public sealed class FieldProtectorTests
     [Fact]
     public void CampoProtegidoNaoDeveSerIgualAoValorOriginal()
     {
-        var protector = AesGcmFieldProtector.FromBase64(Convert.ToBase64String(new byte[32]));
+        var protector = AesGcmFieldProtector.FromBase64(Convert.ToBase64String(new byte[32]), Convert.ToBase64String(new byte[32]));
 
         var protegido = protector.Protect("11999999999");
 
@@ -18,7 +18,7 @@ public sealed class FieldProtectorTests
     [Fact]
     public void IndiceCegoDeveSerDeterministicoECaseInsensitive()
     {
-        var protector = AesGcmFieldProtector.FromBase64(Convert.ToBase64String(new byte[32]));
+        var protector = AesGcmFieldProtector.FromBase64(Convert.ToBase64String(new byte[32]), Convert.ToBase64String(new byte[32]));
 
         Assert.Equal(protector.BlindIndex(" CPF "), protector.BlindIndex("cpf"));
     }

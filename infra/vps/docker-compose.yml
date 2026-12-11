@@ -18,19 +18,17 @@ services:
       - ./admin:/srv/admin:ro
       - caddy_data:/data
       - caddy_config:/config
-    networks:
-      - qfc_internal
-
   socio-api:
     profiles: [apis]
     image: ghcr.io/lvmendesti/qfc-socio-api:${QFC_API_TAG:-latest}
     restart: unless-stopped
     environment:
-      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
       ConnectionStrings__Socios: ${QFC_SOCIOS_CONNECTION}
       QFC_FIELD_ENCRYPTION_KEY: ${QFC_FIELD_ENCRYPTION_KEY}
-    networks:
-      - qfc_internal
+      QFC_FIELD_HMAC_KEY: ${QFC_FIELD_HMAC_KEY}
+      QFC_PRIVACY_POLICY_VERSION: ${QFC_PRIVACY_POLICY_VERSION}
+      QFC_CORS_ALLOWED_ORIGIN: ${QFC_CORS_ALLOWED_ORIGIN}
 
   admin-api:
     profiles: [apis]
@@ -41,8 +39,6 @@ services:
       ConnectionStrings__Socios: ${QFC_SOCIOS_CONNECTION}
       ConnectionStrings__Financeiro: ${QFC_FINANCEIRO_CONNECTION}
       ConnectionStrings__Auditoria: ${QFC_AUDITORIA_CONNECTION}
-    networks:
-      - qfc_internal
 
   publico-api:
     profiles: [apis]
@@ -51,8 +47,6 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__Conteudo: ${QFC_CONTEUDO_CONNECTION}
-    networks:
-      - qfc_internal
 
   postgres:
     profiles: [apis]
@@ -64,8 +58,6 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
-    networks:
-      - qfc_internal
 
 volumes:
   caddy_data:
@@ -73,8 +65,7 @@ volumes:
   postgres_data:
 
 networks:
-  qfc_internal:
-    name: qfc_internal
+  default:
     ipam:
       config:
         - subnet: 172.30.0.0/24

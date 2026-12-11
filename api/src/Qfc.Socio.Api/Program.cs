@@ -1,4 +1,3 @@
-using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.HttpOverrides;
 using System.Threading.RateLimiting;
@@ -21,12 +20,15 @@ builder.Services.AddDbContext<SociosDbContext>(options =>
         ?? builder.Configuration["ConnectionStrings__Socios"]));
 builder.Services.AddScoped<RecadastramentoService>();
 builder.Services.AddSingleton<IFieldProtector>(_ => AesGcmFieldProtector.FromBase64(
-    builder.Configuration["Security:FieldEncryptionKey"]
-    ?? builder.Configuration["QFC_FIELD_ENCRYPTION_KEY"]
-    ?? throw new InvalidOperationException("QFC_FIELD_ENCRYPTION_KEY não configurada.")));
+    builder.Configuration["QFC_FIELD_ENCRYPTION_KEY"]
+    ?? throw new InvalidOperationException("QFC_FIELD_ENCRYPTION_KEY não configurada."),
+    builder.Configuration["QFC_FIELD_HMAC_KEY"]
+    ?? throw new InvalidOperationException("QFC_FIELD_HMAC_KEY não configurada.")));
 builder.Services.AddCors(options => options.AddPolicy("recadastramento", policy =>
 {
-    var origins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+    var origins = builder.Configuration["QFC_CORS_ALLOWED_ORIGIN"] is { Length: > 0 } origin
+        ? [origin]
+        : builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
     policy.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod();
 }));
 builder.Services.AddRateLimiter(options =>
@@ -58,6 +60,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapHealthChecks("/health").AllowAnonymous();
-app.MapRecadastramentoEndpoints();
+app.MapRecadastramentoEndpoints(
+    builder.Configuration["QFC_PRIVACY_POLICY_VERSION"]
+    ?? throw new InvalidOperationException("QFC_PRIVACY_POLICY_VERSION não configurada."));
 
 app.Run();
