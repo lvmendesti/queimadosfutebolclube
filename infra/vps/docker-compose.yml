@@ -26,6 +26,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__Socios: ${QFC_SOCIOS_CONNECTION}
+      QFC_FIELD_ENCRYPTION_KEY: ${QFC_FIELD_ENCRYPTION_KEY}
 
   admin-api:
     profiles: [apis]

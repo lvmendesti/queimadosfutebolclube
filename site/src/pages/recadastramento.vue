@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /* Recadastramento de sócios — Queimados Futebol Clube
-   Envia para /api/recadastro.php (PHP na Hostinger), que grava em socios.json */
+   Envia para a API .NET do serviço de sócios. */
 
 useSeoMeta({
   title: 'Recadastramento de sócios | Queimados Futebol Clube',
@@ -165,9 +165,14 @@ async function enviar() {
     consentimentoLGPD: form.consentimento
   }
   try {
-    const endpoint = import.meta.dev ? 'http://localhost:8080/api/recadastro.php' : '/api/recadastro.php'
-    const r: any = await $fetch(endpoint, { method: 'POST', body: payload })
-    if (r?.ok) { protocolo.value = r.protocolo; topo() }
+    const config = useRuntimeConfig()
+    const endpoint = import.meta.dev ? 'http://localhost:5143/v1/recadastramentos/' : `${config.public.socioApiBaseUrl}/v1/recadastramentos/`
+    const r: any = await $fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Idempotency-Key': crypto.randomUUID() },
+      body: payload
+    })
+    if (r?.protocolo) { protocolo.value = r.protocolo; topo() }
     else erroGeral.value = 'Não foi possível enviar. Confira os dados e tente de novo.'
   } catch (e: any) {
     const status = e?.response?.status
