@@ -1,4 +1,6 @@
+using System.Net;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.HttpOverrides;
 using System.Threading.RateLimiting;
 using Qfc.Compartilhado;
 using Qfc.Socios;
@@ -7,6 +9,13 @@ using Qfc.Socio.Api;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddHealthChecks();
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+    options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse("172.30.0.0/24"));
+});
 builder.Services.AddDbContext<SociosDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Socios")
         ?? builder.Configuration["ConnectionStrings__Socios"]));
@@ -39,6 +48,7 @@ if (builder.Environment.IsDevelopment())
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseCors();
 app.UseRateLimiter();
 

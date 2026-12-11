@@ -10,7 +10,7 @@ public static class RecadastramentoEndpoints
             .RequireCors("recadastramento")
             .RequireRateLimiting("recadastramento");
 
-        group.MapPost("/", CriarAsync)
+        group.MapPost("", CriarAsync)
             .Produces<RecadastramentoResponse>(202)
             .ProducesValidationProblem(422)
             .Produces(429);
