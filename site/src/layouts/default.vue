@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const aberto = ref(false)
 const { clube } = useSiteConteudo()
-const links = [{ to: '/o-clube/historia', label: 'O clube' }, { to: '/futebol/jogos', label: 'Futebol' }, { to: '/noticias', label: 'Notícias' }, { to: '/socio-torcedor', label: 'Seja sócio' }]
+const links = [{ to: '/o-clube/historia', label: 'O clube' }, { to: '/futebol/jogos', label: 'Futebol' }, { to: '/noticias', label: 'Notícias' }, { to: '/socio-torcedor/recadastramento', label: 'Recadastramento', destaque: true }]
 const marcador = `${useRuntimeConfig().app.baseURL}favicon.svg`
 </script>
 
@@ -18,7 +18,7 @@ const marcador = `${useRuntimeConfig().app.baseURL}favicon.svg`
           Menu <span aria-hidden="true">{{ aberto ? '×' : '☰' }}</span>
         </button>
         <nav id="menu-principal" class="main-nav" :class="{ 'is-open': aberto }" aria-label="Navegação principal">
-          <NuxtLink v-for="link in links" :key="link.to" :to="link.to" @click="aberto = false">{{ link.label }}</NuxtLink>
+          <NuxtLink v-for="link in links" :key="link.to" :to="link.to" :class="{ 'nav-destaque': link.destaque }" @click="aberto = false">{{ link.label }}</NuxtLink>
           <a class="nav-social" :href="clube.redes_sociais.instagram" target="_blank" rel="noopener">Instagram <span aria-hidden="true">↗</span></a>
         </nav>
       </div>
@@ -79,4 +79,6 @@ const marcador = `${useRuntimeConfig().app.baseURL}favicon.svg`
   .nav-social { border: 0; margin: 0; padding-left: 1rem !important; border-left: 1px solid #555 !important; }
   .footer-grid { grid-template-columns: 2fr 1fr 1fr; }
 }
+.main-nav a.nav-destaque { padding: .45rem .9rem; background: #fff; color: #0a0a0a !important; border: 2px solid #fff; }
+.main-nav a.nav-destaque:hover { background: transparent; color: #fff !important; }
 </style>
