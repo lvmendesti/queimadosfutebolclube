@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.DataProtection;
 using System.IO;
+using System.Data.Common;
 using Qfc.Compartilhado;
 using Qfc.Auditoria;
 using Qfc.Socios;
@@ -136,11 +137,19 @@ if (app.Environment.IsDevelopment())
 
 app.MapHealthChecks("/health").AllowAnonymous();
 app.MapHealthChecks("/api/health").AllowAnonymous();
-app.MapGet("/api/ambiente", (IWebHostEnvironment environment) => Results.Ok(new
+app.MapGet("/api/ambiente", (IWebHostEnvironment environment, IConfiguration configuration) =>
 {
-    ambiente = environment.EnvironmentName,
-    aviso = environment.IsEnvironment("LocalProd") ? "LOCAL → BANCO DE PRODUÇÃO" : null
-})).AllowAnonymous();
+    var connection = configuration["QFC_ADMIN_CONNECTION"] ?? configuration.GetConnectionString("Admin") ?? string.Empty;
+    var builderConnection = new DbConnectionStringBuilder { ConnectionString = connection };
+    var host = builderConnection.TryGetValue("Host", out var hostValue) ? hostValue?.ToString() : null;
+    var bancoLocal = host is "localhost" or "127.0.0.1" or "::1";
+    return Results.Ok(new
+    {
+        ambiente = environment.EnvironmentName,
+        banco = bancoLocal ? "local" : "remoto",
+        aviso = environment.IsEnvironment("LocalProd") ? (bancoLocal ? "LOCAL → BANCO LOCAL" : "LOCAL → BANCO REMOTO") : null
+    });
+}).AllowAnonymous();
 app.MapAuthEndpoints();
 app.MapAdminRecadastramentoEndpoints();
 app.MapApprovalEndpoints();

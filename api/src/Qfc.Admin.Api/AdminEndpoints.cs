@@ -120,7 +120,7 @@ public static class AdminEndpoints
     private static async Task<IResult> ResumoAsync(SociosDbContext db, IFieldProtector protector, ClaimsPrincipal user, CancellationToken ct)
     {
         var contagens = await db.Recadastramentos.AsNoTracking().GroupBy(x => x.Status).Select(x => new { status = x.Key.ToString(), total = x.Count() }).ToListAsync(ct);
-        var desde = DateTimeOffset.UtcNow.Date.AddDays(-29);
+        var desde = DateTimeOffset.UtcNow.AddDays(-29);
         var serie = await db.Recadastramentos.AsNoTracking().Where(x => x.RecebidoEm >= desde).GroupBy(x => x.RecebidoEm.Date).Select(x => new { dia = x.Key, total = x.Count() }).ToListAsync(ct);
         var recentes = await db.Recadastramentos.AsNoTracking().Include(x => x.Titular).OrderByDescending(x => x.RecebidoEm).Take(5).ToListAsync(ct);
         var restrito = user.IsInRole(nameof(PerfilAdmin.Diretoria)) && !user.IsInRole(nameof(PerfilAdmin.Administrador));
