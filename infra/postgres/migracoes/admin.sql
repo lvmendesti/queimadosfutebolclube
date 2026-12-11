@@ -29,10 +29,14 @@ CREATE TABLE IF NOT EXISTS codigos_login (
     codigo_hash varchar(128) NOT NULL,
     canal varchar(20) NOT NULL CHECK (canal IN ('Email', 'WhatsApp')),
     expira_em timestamptz NOT NULL,
+    criado_em timestamptz NOT NULL,
     tentativas integer NOT NULL DEFAULT 0,
     usado_em timestamptz
 );
 CREATE INDEX IF NOT EXISTS ix_codigos_login_usuario_expira ON codigos_login(usuario_id, expira_em);
+ALTER TABLE codigos_login ADD COLUMN IF NOT EXISTS criado_em timestamptz;
+UPDATE codigos_login SET criado_em = COALESCE(criado_em, expira_em - interval '5 minutes') WHERE criado_em IS NULL;
+ALTER TABLE codigos_login ALTER COLUMN criado_em SET NOT NULL;
 
 GRANT USAGE ON SCHEMA public TO app_admin;
 GRANT SELECT, INSERT, UPDATE ON TABLE usuarios, codigos_login TO app_admin;
