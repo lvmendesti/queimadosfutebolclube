@@ -1,25 +1,47 @@
 <script setup lang="ts">
 const frases = ['Dragão da Baixada', 'Desde 1922', 'Queimados FC', 'Orgulho da Baixada', 'Dragão da Baixada', 'Desde 1922', 'Queimados FC', 'Orgulho da Baixada']
 const marcador = `${useRuntimeConfig().app.baseURL}favicon.svg`
-const { clube, historia, jogos, noticias } = useSiteConteudo()
-const proximo = jogos.jogos.find((j) => j.status === 'agendado')
-const ultimo = jogos.jogos.find((j) => j.status === 'encerrado')
+const { clube, historia, noticias } = useSiteConteudo()
 const marcosHome = historia.linha_do_tempo.filter((item) => item.ano === 1922 || item.ano === 1997 || item.ano === 2014).filter((item, index, items) => items.findIndex((candidate) => candidate.ano === item.ano) === index)
 const titulosHome = historia.titulos.filter((item) => item.ano === 1957 || item.ano === 1987 || item.ano === 1989 || (item.ano === 1973 && item.titulo.includes('Divisão Especial')))
-useSeoMeta({ title: 'Queimados Futebol Clube | Site oficial', description: 'A história, o futebol e a comunidade do Queimados Futebol Clube.', ogTitle: 'Queimados Futebol Clube', ogDescription: 'Desde 1922, o orgulho da Baixada.' })
+useSeoMeta({ title: 'Recadastramento de sócios | Queimados FC', description: 'Sócio do Queimados Futebol Clube: atualize seu cadastro pelo site em cerca de 5 minutos. Dados protegidos conforme a LGPD.', ogTitle: 'Queimados Futebol Clube', ogDescription: 'Desde 1922, o orgulho da Baixada.' })
 useHead({ script: [{ type: 'application/ld+json', innerHTML: JSON.stringify({ '@context': 'https://schema.org', '@type': 'SportsTeam', name: clube.nome, url: clube.site, sport: 'Futebol', foundingDate: clube.fundacao.valor, address: { '@type': 'PostalAddress', addressLocality: clube.cidade, addressRegion: clube.estado, addressCountry: 'BR' }, sameAs: [clube.redes_sociais.instagram] }) }] })
 </script>
 
 <template>
-  <section class="hero qfc-section--dark"><div class="qfc-container hero-inner"><div class="hero-crest"><img class="crest" src="/escudo.svg" alt="Escudo do Queimados Futebol Clube" width="210" height="245"></div><p class="qfc-kicker">Desde 1922 · {{ clube.apelidos.valor[1] }}</p><h1>Queimados<br><span>Futebol Clube</span></h1><p class="hero-intro">Tradição, orgulho e futebol de {{ clube.regiao }}.</p><div class="hero-actions"><NuxtLink class="qfc-button qfc-button--light" to="/socio-torcedor">Seja sócio</NuxtLink><NuxtLink class="qfc-button qfc-button--outline" to="/futebol/jogos">Próximo jogo</NuxtLink></div><span class="hero-scroll" aria-hidden="true">Role para conhecer <b>↓</b></span></div></section>
+  <section class="hero qfc-section--dark"><div class="qfc-container hero-inner"><div class="hero-crest"><img class="crest" src="/escudo.svg" alt="Escudo do Queimados Futebol Clube" width="210" height="245"></div><p class="qfc-kicker">Desde 1922 · {{ clube.apelidos.valor[1] }}</p><h1>Queimados<br><span>Futebol Clube</span></h1><p class="hero-intro">Sócio do Dragão, <strong>atualize seu cadastro</strong>. Leva cerca de 5 minutos.</p><div class="hero-actions"><NuxtLink class="qfc-button qfc-button--light" to="/socio-torcedor/recadastramento">Fazer recadastramento</NuxtLink><a class="qfc-button qfc-button--outline" href="#recadastramento">Como funciona</a></div><span class="hero-scroll" aria-hidden="true">Role para conhecer <b>↓</b></span></div></section>
   <div class="qfc-ticker" aria-hidden="true"><div class="qfc-ticker__trilho"><span v-for="(t, i) in [...frases, ...frases]" :key="i">{{ t }}</span></div></div>
-  <section class="qfc-section recadastro-callout"><div class="qfc-container"><p class="qfc-kicker">Quadro social</p><div class="recadastro-callout__inner"><h2>Sócio, o Dragão precisa de você! Atualize seu cadastro.</h2><NuxtLink class="qfc-button" to="/socio-torcedor/recadastramento">Fazer recadastramento</NuxtLink></div></div></section>
-  <section class="score-strip qfc-section"><div class="qfc-container qfc-grid qfc-grid--2"><article class="match-card"><div class="match-card-top"><p class="qfc-kicker">Próximo jogo</p><span class="match-status">Agendado</span></div><div v-if="proximo"><h2>{{ proximo.mandante }} <span>×</span> {{ proximo.visitante }}</h2><p>{{ proximo.data }} · {{ proximo.hora }} · {{ proximo.competicao }}</p></div><p v-else class="qfc-muted">Calendário em preparação.</p><NuxtLink to="/futebol/jogos">Ver calendário <span aria-hidden="true">↗</span></NuxtLink></article><article class="match-card result-card"><div class="match-card-top"><p class="qfc-kicker">Último resultado</p><span class="match-status">Resultado</span></div><div v-if="ultimo"><h2>{{ ultimo.placar_mandante }} <span>×</span> {{ ultimo.placar_visitante }}</h2><p>{{ ultimo.mandante }} × {{ ultimo.visitante }}</p></div><p v-else class="qfc-muted">Ainda não há resultado publicado.</p><NuxtLink to="/futebol/jogos">Todos os jogos <span aria-hidden="true">↗</span></NuxtLink></article></div></section>
+  <section id="recadastramento" class="qfc-section recad">
+    <div class="qfc-container">
+      <p class="qfc-kicker">Quadro social</p>
+      <div class="recad-head">
+        <h2>Recadastramento de sócios</h2>
+        <p class="recad-lead">O Dragão está organizando o quadro social. Com o cadastro em dia, o clube garante os seus direitos de sócio e consegue falar com você sobre assembleias, jogos e novidades.</p>
+      </div>
+      <ol class="recad-steps">
+        <li class="qfc-card"><span class="recad-num">1</span><h3>Preencha o formulário</h3><p>Seus dados, título, endereço e dependentes. Cerca de 5 minutos, pelo celular.</p></li>
+        <li class="qfc-card"><span class="recad-num">2</span><h3>Receba o protocolo</h3><p>Ao enviar, você recebe um número de protocolo. Guarde-o.</p></li>
+        <li class="qfc-card"><span class="recad-num">3</span><h3>A secretaria confirma</h3><p>O clube confere as informações e entra em contato se precisar de algum ajuste.</p></li>
+      </ol>
+      <div class="recad-info">
+        <div>
+          <h3>Tenha em mãos</h3>
+          <ul><li>Número do título (se souber)</li><li>CPF</li><li>Endereço com CEP</li><li>Dados dos dependentes maiores de 18 anos</li></ul>
+        </div>
+        <div class="recad-lgpd">
+          <h3>Seus dados protegidos</h3>
+          <p>As informações são guardadas com criptografia e usadas só pelo clube, conforme a LGPD. <NuxtLink to="/privacidade">Política de privacidade</NuxtLink></p>
+        </div>
+      </div>
+      <NuxtLink class="qfc-button recad-cta" to="/socio-torcedor/recadastramento">Fazer recadastramento</NuxtLink>
+    </div>
+  </section>
+
   <section class="qfc-section qfc-section--dark"><div class="qfc-container history-home"><div><p class="qfc-kicker">Nossa história</p><p class="qfc-number">{{ idadeClube() }}</p><p>anos de história</p></div><div class="milestones"><article v-for="item in marcosHome" :key="`${item.ano}-${item.fato}`"><strong>{{ item.ano }}</strong><p>{{ item.fato }}</p></article></div><NuxtLink class="qfc-button qfc-button--outline" to="/o-clube/historia">Conheça a história</NuxtLink></div></section>
   <section class="qfc-section"><div class="qfc-container"><SectionHeading title="Notícias" link="/noticias" link-text="Todas as notícias"/><div v-if="noticias.length" class="qfc-grid qfc-grid--3"><article v-for="noticia in noticias.slice(0, 3)" :key="noticia.slug" class="qfc-card"><p class="qfc-kicker">{{ noticia.tema }} · {{ formatarData(noticia.data) }}</p><h3>{{ noticia.titulo }}</h3><p>{{ noticia.resumo }}</p><NuxtLink :to="`/noticias/${noticia.slug}`">Ler notícia</NuxtLink></article></div><p v-else class="qfc-muted">As próximas notícias oficiais serão publicadas aqui.</p></div></section>
   <section class="qfc-section qfc-section--dark"><div class="qfc-container"><SectionHeading title="Títulos" link="/o-clube/titulos" link-text="Ver conquistas"/><div class="qfc-grid qfc-grid--4"><article v-for="item in titulosHome" :key="`${item.ano}-${item.titulo}`" class="qfc-card qfc-dark-card"><p class="qfc-number">{{ item.ano }}</p><p>{{ item.titulo }}</p></article></div></div></section>
   <section class="qfc-section"><div class="qfc-container gallery-teaser"><div><p class="qfc-kicker">Galeria</p><h2>Memórias que vestem preto e branco.</h2><p class="qfc-muted">Fotos e vídeos oficiais entram aqui quando forem enviados com autorização.</p><NuxtLink class="qfc-button" to="/galeria">Ver galeria</NuxtLink></div><div class="photo-placeholder" aria-label="Espaço reservado para fotos oficiais autorizadas">QFC</div></div></section>
-  <section class="qfc-section qfc-section--dark"><div class="qfc-container callout"><p class="qfc-kicker">Faça parte</p><h2>O clube é de quem vive o clube.</h2><p class="qfc-muted">Planos e benefícios estão em preparação com a diretoria. Fale com o clube pelos canais oficiais.</p><NuxtLink class="qfc-button qfc-button--light" to="/socio-torcedor">Quero ser sócio</NuxtLink></div></section>
+  <section class="qfc-section qfc-section--dark"><div class="qfc-container callout"><p class="qfc-kicker">Quadro social</p><h2>Ainda não atualizou seu cadastro?</h2><p class="qfc-muted">É rápido, é pelo celular e ajuda o clube a se organizar. Faça agora o seu recadastramento.</p><NuxtLink class="qfc-button qfc-button--light" to="/socio-torcedor/recadastramento">Fazer recadastramento</NuxtLink></div></section>
   <section class="qfc-section sponsors"><div class="qfc-container"><p class="qfc-kicker">Patrocinadores</p><h2>Parceiros que apoiam o futebol.</h2><p class="qfc-muted">A relação de parceiros será publicada após confirmação.</p></div></section>
 </template>
 
@@ -35,16 +57,25 @@ useHead({ script: [{ type: 'application/ld+json', innerHTML: JSON.stringify({ '@
 .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 2rem; }
 .hero-scroll { margin-top: 3rem; color: var(--qfc-cinza-claro); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
 .hero-scroll b { display: block; margin-top: .3rem; font-size: 1.3rem; }
-.score-strip { border-bottom: 1px solid var(--qfc-cinza-claro); }
-.match-card { padding: 1.4rem; border-top: 4px solid var(--qfc-preto); background: var(--qfc-gelo); }
-.result-card { background: var(--qfc-preto); color: #fff; border-top-color: #fff; }
-.match-card-top { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
-.match-status { padding: .25rem .5rem; border: 1px solid currentColor; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.score-strip h2 { font-size: clamp(2rem, 5vw, 4rem); margin: 1rem 0 .25rem; }
-.score-strip h2 span { color: var(--qfc-cinza); }
-.result-card h2 span { color: var(--qfc-cinza-claro); }
-.match-card p { margin-top: 0; }
-.match-card > a { display: inline-block; margin-top: 1rem; font-weight: 800; text-transform: uppercase; font-size: .78rem; }
+.recad { background: var(--qfc-gelo); border-bottom: 1px solid var(--qfc-cinza-claro); scroll-margin-top: 80px; }
+.recad-head { display: grid; gap: 1rem; margin-bottom: 2rem; }
+.recad-head h2 { font-size: clamp(1.7rem, 7.4vw, 3.8rem); margin: 0; letter-spacing: .02em; }
+.recad-lead { max-width: 52ch; margin: 0; font-size: 1.1rem; }
+.recad-steps { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; gap: 1rem; }
+.recad-steps li { position: relative; padding-top: 3.2rem; border-top: 4px solid var(--qfc-preto); }
+.recad-steps h3 { margin: 0 0 .4rem; font-size: 1.5rem; }
+.recad-steps p { margin: 0; }
+.recad-num { position: absolute; top: .9rem; left: 1.35rem; font: 700 2rem/1 var(--qfc-fonte-titulo); }
+.recad-info { display: grid; gap: 1.5rem; margin-bottom: 2rem; }
+.recad-info h3 { font-size: 1.4rem; margin: 0 0 .6rem; }
+.recad-info ul { margin: 0; padding-left: 1.2rem; }
+.recad-info li { margin: .25rem 0; }
+.recad-lgpd { padding: 1.2rem 1.35rem; background: var(--qfc-preto); color: #fff; }
+.recad-lgpd p { margin: 0; }
+.recad-lgpd a { color: #fff; }
+.recad-cta { min-width: 280px; }
+@media (min-width: 800px) { .recad-head { grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: end; } .recad-steps { grid-template-columns: repeat(3, 1fr); } .recad-info { grid-template-columns: 1fr 1fr; align-items: start; } }
+@media (max-width: 520px) { .recad-cta { width: 100%; min-width: 0; } }
 .history-home { display: grid; gap: 2rem; }
 .milestones { display: grid; gap: .75rem; }
 .milestones article { border-left: 2px solid #fff; padding-left: 1rem; }
