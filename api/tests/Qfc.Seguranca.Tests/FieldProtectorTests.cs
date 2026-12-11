@@ -13,6 +13,7 @@ public sealed class FieldProtectorTests
 
         Assert.NotEqual("11999999999", protegido);
         Assert.NotEqual(protegido, protector.Protect("11999999999"));
+        Assert.Equal("11999999999", protector.Unprotect(protegido));
     }
 
     [Fact]

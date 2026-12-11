@@ -1,14 +1,78 @@
+using System.Net;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Antiforgery;
+using Qfc.Compartilhado;
 using Qfc.Auditoria;
-using Qfc.Financeiro;
 using Qfc.Socios;
+using Qfc.Admin.Api;
+
+if (args.Length > 0 && args[0].Equals("criar-admin", StringComparison.OrdinalIgnoreCase))
+{
+    await AdminBootstrapper.CriarAsync(args[1..]);
+    return;
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddHealthChecks();
-builder.Services.AddDbContext<SociosDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("Socios")));
-builder.Services.AddDbContext<FinanceiroDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("Financeiro")));
-builder.Services.AddDbContext<AuditoriaDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("Auditoria")));
+builder.Services.AddDbContext<AdminDbContext>(options => options.UseNpgsql(builder.Configuration["QFC_ADMIN_CONNECTION"] ?? builder.Configuration.GetConnectionString("Admin")));
+builder.Services.AddDbContext<SociosDbContext>(options => options.UseNpgsql(builder.Configuration["QFC_SOCIOS_CONNECTION"] ?? builder.Configuration.GetConnectionString("Socios")));
+builder.Services.AddDbContext<AuditoriaDbContext>(options => options.UseNpgsql(builder.Configuration["QFC_AUDITORIA_CONNECTION"] ?? builder.Configuration.GetConnectionString("Auditoria")));
+builder.Services.AddSingleton<IFieldProtector>(_ => AesGcmFieldProtector.FromBase64(
+    builder.Configuration["QFC_FIELD_ENCRYPTION_KEY"] ?? throw new InvalidOperationException("Chave AES não configurada."),
+    builder.Configuration["QFC_FIELD_HMAC_KEY"] ?? throw new InvalidOperationException("Chave HMAC não configurada.")));
+builder.Services.AddScoped<AuditoriaService>();
+builder.Services.AddScoped<CanalEmail>();
+builder.Services.AddScoped<CanalWhatsApp>();
+builder.Services.AddSingleton<IPasswordHasher<UsuarioAdmin>, PasswordHasher<UsuarioAdmin>>();
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-CSRF-TOKEN";
+    options.Cookie.Name = "qfc_admin_csrf";
+    options.Cookie.HttpOnly = false;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Strict;
+});
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
+{
+    options.Cookie.Name = "qfc_admin_session";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Strict;
+    options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+    options.SlidingExpiration = true;
+    options.LoginPath = "/api/auth/login";
+    options.Events.OnValidatePrincipal = context =>
+    {
+        var issued = context.Principal?.FindFirstValue("session_started");
+        if (!long.TryParse(issued, out var ticks) || DateTimeOffset.UtcNow - new DateTimeOffset(ticks, TimeSpan.Zero) > TimeSpan.FromHours(8))
+            context.RejectPrincipal();
+        return Task.CompletedTask;
+    };
+});
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Administrador", p => p.RequireClaim(ClaimTypes.Role, nameof(PerfilAdmin.Administrador)));
+    options.AddPolicy("Secretaria", p => p.RequireClaim(ClaimTypes.Role, nameof(PerfilAdmin.Secretaria), nameof(PerfilAdmin.Administrador)));
+    options.AddPolicy("Diretoria", p => p.RequireClaim(ClaimTypes.Role, nameof(PerfilAdmin.Diretoria), nameof(PerfilAdmin.Administrador)));
+    options.AddPolicy("ListaRecadastramentos", p => p.RequireClaim(ClaimTypes.Role, nameof(PerfilAdmin.Diretoria), nameof(PerfilAdmin.Secretaria), nameof(PerfilAdmin.Administrador)));
+});
+builder.Services.AddCors(options => options.AddPolicy("admin", policy =>
+{
+    var origin = builder.Configuration["QFC_ADMIN_ORIGIN"] ?? "https://admin.queimadosfutebolclube.com.br";
+    policy.WithOrigins(origin).AllowAnyHeader().AllowAnyMethod().AllowCredentials();
+}));
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+    options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse("172.30.0.0/24"));
+});
 if (builder.Environment.IsDevelopment())
 {
     builder.Services.AddOpenApi();
@@ -16,11 +80,19 @@ if (builder.Environment.IsDevelopment())
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
+app.UseCors("admin");
+app.UseAuthentication();
+app.UseAuthorization();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
 app.MapHealthChecks("/health").AllowAnonymous();
+app.MapAuthEndpoints();
+app.MapAdminRecadastramentoEndpoints();
+app.MapAdminPainelEndpoints();
+app.MapUsuarioEndpoints();
 
 app.Run();

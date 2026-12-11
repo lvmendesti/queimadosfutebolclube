@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Qfc.Compartilhado\Qfc.Compartilhado.csproj" />
+    <ProjectReference Include="..\..\src\Qfc.Admin.Api\Qfc.Admin.Api.csproj" />
   </ItemGroup>
 
 </Project>

@@ -5,7 +5,16 @@ using System.Security.Cryptography;
 
 namespace Qfc.Socios;
 
-public enum StatusRecadastramento { Recebido = 1 }
+public enum StatusRecadastramento
+{
+    Recebido = 1,
+    EmAnalise = 2,
+    SolicitarCorrecao = 3,
+    Aprovado = 4,
+    Rejeitado = 5,
+    ConvertidoEmSocio = 6,
+    Cancelado = 7
+}
 
 public sealed class Recadastramento
 {
@@ -15,6 +24,8 @@ public sealed class Recadastramento
     public DateTimeOffset RecebidoEm { get; set; }
     public string PoliticaPrivacidadeVersao { get; set; } = string.Empty;
     public DateTimeOffset ConsentimentoEm { get; set; }
+    public DateTimeOffset? StatusAlteradoEm { get; set; }
+    public string? StatusObservacao { get; set; }
     public string IdempotencyKeyHash { get; set; } = string.Empty;
     public RecadastramentoTitular Titular { get; set; } = new();
     public RecadastramentoEndereco Endereco { get; set; } = new();

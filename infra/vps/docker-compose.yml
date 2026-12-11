@@ -40,9 +40,19 @@ services:
     mem_limit: 192m
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      QFC_ADMIN_CONNECTION: ${QFC_ADMIN_CONNECTION}
       ConnectionStrings__Socios: ${QFC_SOCIOS_CONNECTION}
+      QFC_AUDITORIA_CONNECTION: ${QFC_AUDITORIA_CONNECTION}
       ConnectionStrings__Financeiro: ${QFC_FINANCEIRO_CONNECTION}
-      ConnectionStrings__Auditoria: ${QFC_AUDITORIA_CONNECTION}
+      QFC_FIELD_ENCRYPTION_KEY: ${QFC_FIELD_ENCRYPTION_KEY}
+      QFC_FIELD_HMAC_KEY: ${QFC_FIELD_HMAC_KEY}
+      QFC_SMTP_HOST: ${QFC_SMTP_HOST}
+      QFC_SMTP_PORT: ${QFC_SMTP_PORT}
+      QFC_SMTP_USER: ${QFC_SMTP_USER}
+      QFC_SMTP_PASSWORD: ${QFC_SMTP_PASSWORD}
+      QFC_SMTP_FROM: ${QFC_SMTP_FROM}
+      QFC_WHATSAPP_ENABLED: ${QFC_WHATSAPP_ENABLED}
+      QFC_ADMIN_ORIGIN: ${QFC_ADMIN_ORIGIN}
 
   publico-api:
     profiles: [apis]
@@ -65,6 +75,7 @@ services:
       QFC_FINANCEIRO_DB_PASSWORD: ${QFC_FINANCEIRO_DB_PASSWORD}
       QFC_AUDITORIA_DB_PASSWORD: ${QFC_AUDITORIA_DB_PASSWORD}
       QFC_CONTEUDO_DB_PASSWORD: ${QFC_CONTEUDO_DB_PASSWORD}
+      QFC_ADMIN_DB_PASSWORD: ${QFC_ADMIN_DB_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro

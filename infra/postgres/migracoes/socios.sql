@@ -137,3 +137,28 @@ GRANT SELECT, INSERT, UPDATE ON TABLE
 TO app_socios;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO app_socios;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211171826_StatusRecadastramento') THEN
+    ALTER TABLE recadastramentos ADD "StatusAlteradoEm" timestamp with time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211171826_StatusRecadastramento') THEN
+    ALTER TABLE recadastramentos ADD "StatusObservacao" character varying(1000);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211171826_StatusRecadastramento') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261211171826_StatusRecadastramento', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

@@ -44,6 +44,8 @@ QFC_SOCIOS_DB_PASSWORD=troque-por-senha-longa
 QFC_FINANCEIRO_DB_PASSWORD=troque-por-senha-longa
 QFC_AUDITORIA_DB_PASSWORD=troque-por-senha-longa
 QFC_CONTEUDO_DB_PASSWORD=troque-por-senha-longa
+QFC_ADMIN_DB_PASSWORD=troque-por-senha-longa
+QFC_ADMIN_CONNECTION=Host=postgres;Database=qfc_admin;Username=app_admin;Password=troque
 QFC_SOCIOS_CONNECTION=Host=postgres;Database=qfc_socios;Username=app_socios;Password=troque
 QFC_FIELD_ENCRYPTION_KEY=gere-32-bytes-em-base64
 QFC_FIELD_HMAC_KEY=gere-outra-chave-de-32-bytes-em-base64
@@ -52,6 +54,13 @@ QFC_CORS_ALLOWED_ORIGIN=https://queimadosfutebolclube.com.br
 QFC_FINANCEIRO_CONNECTION=Host=postgres;Database=qfc_financeiro;Username=app_financeiro;Password=troque
 QFC_AUDITORIA_CONNECTION=Host=postgres;Database=qfc_auditoria;Username=app_auditoria;Password=troque
 QFC_CONTEUDO_CONNECTION=Host=postgres;Database=qfc_conteudo;Username=app_conteudo;Password=troque
+QFC_ADMIN_ORIGIN=https://admin.queimadosfutebolclube.com.br
+QFC_SMTP_HOST=smtp.hostinger.com
+QFC_SMTP_PORT=465
+QFC_SMTP_USER=contato@queimadosfutebolclube.com.br
+QFC_SMTP_PASSWORD=troque-por-senha
+QFC_SMTP_FROM=Queimados FC <nao-responda@queimadosfutebolclube.com.br>
+QFC_WHATSAPP_ENABLED=false
 ENV
 chown qfcdeploy:qfcdeploy /opt/qfc/.env && chmod 600 /opt/qfc/.env
 
@@ -83,6 +92,12 @@ O serviÃ§o `socio-api` usa somente as variÃ¡veis abaixo. Todas devem existir
 | `QFC_CORS_ALLOWED_ORIGIN` | uma origem HTTPS exata, sem barra final | origem autorizada para o formulÃ¡rio pÃºblico |
 
 Gere as duas chaves separadamente, por exemplo, com `openssl rand -base64 32`. A rede padrÃ£o do Compose Ã© fixa em `172.30.0.0/24`; a API sÃ³ aceita `X-Forwarded-For` de endereÃ§os dessa rede.
+
+### Variáveis da `Qfc.Admin.Api`
+
+`QFC_ADMIN_CONNECTION` aponta para `qfc_admin` com o papel `app_admin`. `QFC_ADMIN_DB_PASSWORD` é usado somente pelo script `/migracoes/admin.sql` para criar ou atualizar esse papel. As chaves AES/HMAC são as mesmas do serviço de sócios e devem ser Base64 de 32 bytes.
+
+O SMTP usa `smtp.hostinger.com:465` com SSL direto (`SslOnConnect`). `QFC_SMTP_PASSWORD` fica somente no `.env` da VPS. `QFC_WHATSAPP_ENABLED=false` mantém o canal WhatsApp desligado; o canal de e-mail envia apenas o código de seis dígitos e sua validade.
 
 ## Hosts no Nginx Proxy Manager
 

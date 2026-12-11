@@ -51,6 +51,13 @@ namespace Qfc.Socios.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
+                    b.Property<DateTimeOffset?>("StatusAlteradoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("StatusObservacao")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("IdempotencyKeyHash")

@@ -19,6 +19,7 @@ public sealed class SociosDbContext(DbContextOptions<SociosDbContext> options) :
             entity.HasIndex(x => x.IdempotencyKeyHash).IsUnique();
             entity.Property(x => x.Protocolo).HasMaxLength(32).IsRequired();
             entity.Property(x => x.PoliticaPrivacidadeVersao).HasMaxLength(32).IsRequired();
+            entity.Property(x => x.StatusObservacao).HasMaxLength(1000);
             entity.HasOne(x => x.Titular).WithOne(x => x.Recadastramento).HasForeignKey<RecadastramentoTitular>(x => x.RecadastramentoId).OnDelete(DeleteBehavior.Cascade);
             entity.HasOne(x => x.Endereco).WithOne(x => x.Recadastramento).HasForeignKey<RecadastramentoEndereco>(x => x.RecadastramentoId).OnDelete(DeleteBehavior.Cascade);
             entity.HasMany(x => x.Dependentes).WithOne(x => x.Recadastramento).HasForeignKey(x => x.RecadastramentoId).OnDelete(DeleteBehavior.Cascade);

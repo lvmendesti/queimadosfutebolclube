@@ -39,6 +39,19 @@ public sealed class AesGcmFieldProtector : IFieldProtector
         return Convert.ToBase64String(result);
     }
 
+    public string Unprotect(string value)
+    {
+        var encoded = Convert.FromBase64String(value);
+        if (encoded.Length < 28) throw new InvalidOperationException("Valor protegido inválido.");
+        var nonce = encoded[..12];
+        var tag = encoded[12..28];
+        var ciphertext = encoded[28..];
+        var plaintext = new byte[ciphertext.Length];
+        using var aes = new AesGcm(_encryptionKey, tagSizeInBytes: 16);
+        aes.Decrypt(nonce, ciphertext, tag, plaintext);
+        return Encoding.UTF8.GetString(plaintext);
+    }
+
     public string BlindIndex(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
