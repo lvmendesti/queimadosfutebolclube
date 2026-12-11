@@ -58,7 +58,7 @@ http://admin.queimadosfutebolclube.com.br {
   @foraDaLista not remote_ip {$QFC_ADMIN_IPS:0.0.0.0/0 ::/0}
   respond @foraDaLista 403
 
-  handle_path /api/* {
+  handle /api/* {
     reverse_proxy admin-api:8080 {
       header_up X-Forwarded-For {client_ip}
     }
