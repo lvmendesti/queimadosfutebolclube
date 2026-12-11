@@ -30,6 +30,7 @@ public sealed class Recadastramento
     public RecadastramentoTitular Titular { get; set; } = new();
     public RecadastramentoEndereco Endereco { get; set; } = new();
     public List<RecadastramentoDependente> Dependentes { get; set; } = [];
+    public List<RecadastramentoHistorico> Historico { get; set; } = [];
 }
 
 public sealed class RecadastramentoTitular
@@ -69,6 +70,18 @@ public sealed class RecadastramentoDependente
     public string NomeCriptografado { get; set; } = string.Empty;
     public string Parentesco { get; set; } = string.Empty;
     public string DataNascimentoCriptografada { get; set; } = string.Empty;
+    public Recadastramento Recadastramento { get; set; } = null!;
+}
+
+public sealed class RecadastramentoHistorico
+{
+    public Guid Id { get; set; }
+    public Guid RecadastramentoId { get; set; }
+    public StatusRecadastramento? StatusAnterior { get; set; }
+    public StatusRecadastramento StatusNovo { get; set; }
+    public string? Observacao { get; set; }
+    public string? AlteradoPor { get; set; }
+    public DateTimeOffset AlteradoEm { get; set; }
     public Recadastramento Recadastramento { get; set; } = null!;
 }
 

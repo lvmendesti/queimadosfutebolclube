@@ -1,0 +1,1 @@
+<template><main class="auth-page"><div class="auth-brand"><img src="@qfc/identidade/marca/marcador-escudo.svg" alt="Escudo do Queimados FC" /><strong>Queimados FC</strong></div><slot /></main></template>

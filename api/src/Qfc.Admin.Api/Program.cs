@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.DataProtection;
+using System.IO;
 using Qfc.Compartilhado;
 using Qfc.Auditoria;
 using Qfc.Socios;
@@ -21,7 +22,7 @@ if (args.Length > 0 && args[0].Equals("criar-admin", StringComparison.OrdinalIgn
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddHealthChecks();
-builder.Services.AddDataProtection();
+builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo("/keys"));
 builder.Services.AddDbContext<AdminDbContext>(options => options.UseNpgsql(builder.Configuration["QFC_ADMIN_CONNECTION"] ?? builder.Configuration.GetConnectionString("Admin")));
 builder.Services.AddDbContext<SociosDbContext>(options => options.UseNpgsql(builder.Configuration["QFC_SOCIOS_CONNECTION"] ?? builder.Configuration.GetConnectionString("Socios")));
 builder.Services.AddDbContext<AuditoriaDbContext>(options => options.UseNpgsql(builder.Configuration["QFC_AUDITORIA_CONNECTION"] ?? builder.Configuration.GetConnectionString("Auditoria")));
@@ -49,6 +50,9 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
     options.SlidingExpiration = true;
     options.LoginPath = "/api/auth/login";
+    options.AccessDeniedPath = "/api/auth/negado";
+    options.Events.OnRedirectToLogin = context => { context.Response.StatusCode = StatusCodes.Status401Unauthorized; return Task.CompletedTask; };
+    options.Events.OnRedirectToAccessDenied = context => { context.Response.StatusCode = StatusCodes.Status403Forbidden; return Task.CompletedTask; };
     options.Events.OnValidatePrincipal = context =>
     {
         var issued = context.Principal?.FindFirstValue("session_started");
@@ -113,6 +117,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapHealthChecks("/health").AllowAnonymous();
+app.MapHealthChecks("/api/health").AllowAnonymous();
 app.MapAuthEndpoints();
 app.MapAdminRecadastramentoEndpoints();
 app.MapAdminPainelEndpoints();

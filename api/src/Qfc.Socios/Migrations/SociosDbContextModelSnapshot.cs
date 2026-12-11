@@ -144,6 +144,39 @@ namespace Qfc.Socios.Migrations
                     b.ToTable("recadastramento_enderecos", (string)null);
                 });
 
+            modelBuilder.Entity("Qfc.Socios.RecadastramentoHistorico", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("AlteradoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("AlteradoPor")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("Observacao")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<Guid>("RecadastramentoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("StatusAnterior")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StatusNovo")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecadastramentoId", "AlteradoEm");
+
+                    b.ToTable("recadastramento_historico", (string)null);
+                });
+
             modelBuilder.Entity("Qfc.Socios.RecadastramentoTitular", b =>
                 {
                     b.Property<Guid>("RecadastramentoId")
@@ -230,6 +263,17 @@ namespace Qfc.Socios.Migrations
                     b.Navigation("Recadastramento");
                 });
 
+            modelBuilder.Entity("Qfc.Socios.RecadastramentoHistorico", b =>
+                {
+                    b.HasOne("Qfc.Socios.Recadastramento", "Recadastramento")
+                        .WithMany("Historico")
+                        .HasForeignKey("RecadastramentoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Recadastramento");
+                });
+
             modelBuilder.Entity("Qfc.Socios.RecadastramentoTitular", b =>
                 {
                     b.HasOne("Qfc.Socios.Recadastramento", "Recadastramento")
@@ -247,6 +291,8 @@ namespace Qfc.Socios.Migrations
 
                     b.Navigation("Endereco")
                         .IsRequired();
+
+                    b.Navigation("Historico");
 
                     b.Navigation("Titular")
                         .IsRequired();

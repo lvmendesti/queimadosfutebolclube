@@ -50,6 +50,7 @@ public static class AuthEndpoints
 
         usuario!.TentativasFalhas = 0;
         usuario.BloqueadoAte = null;
+        usuario.UltimoAcessoEm = DateTimeOffset.UtcNow;
         var agora = DateTimeOffset.UtcNow;
         var ultimo = await db.CodigosLogin.Where(x => x.UsuarioId == usuario.Id).OrderByDescending(x => x.CriadoEm).Select(x => (DateTimeOffset?)x.CriadoEm).FirstOrDefaultAsync(ct);
         if (!CodigoRateLimiter.PodeEnviar(usuario.Id) || !CodigoRateLimiter.UltimoCodigoPermite(ultimo, agora)) return Results.StatusCode(StatusCodes.Status429TooManyRequests);

@@ -38,6 +38,8 @@ services:
     image: ghcr.io/lvmendesti/qfc-admin-api:${QFC_API_TAG:-latest}
     restart: unless-stopped
     mem_limit: 192m
+    volumes:
+      - admin_keys:/keys
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       QFC_ADMIN_CONNECTION: ${QFC_ADMIN_CONNECTION}
@@ -86,6 +88,7 @@ volumes:
   caddy_data:
   caddy_config:
   postgres_data:
+  admin_keys:
 
 networks:
   default:

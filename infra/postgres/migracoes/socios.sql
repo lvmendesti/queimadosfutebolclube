@@ -133,7 +133,8 @@ GRANT SELECT, INSERT, UPDATE ON TABLE
     recadastramentos,
     recadastramento_titulares,
     recadastramento_enderecos,
-    recadastramento_dependentes
+    recadastramento_dependentes,
+    recadastramento_historico
 TO app_socios;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO app_socios;
 
@@ -158,6 +159,41 @@ BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211171826_StatusRecadastramento') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
     VALUES ('20261211171826_StatusRecadastramento', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211191013_HistoricoRecadastramento') THEN
+    CREATE TABLE recadastramento_historico (
+        id uuid NOT NULL,
+        recadastramento_id uuid NOT NULL,
+        status_anterior integer,
+        status_novo integer NOT NULL,
+        observacao character varying(1000),
+        alterado_por character varying(80),
+        alterado_em timestamp with time zone NOT NULL,
+        CONSTRAINT "PK_recadastramento_historico" PRIMARY KEY (id),
+        CONSTRAINT "FK_recadastramento_historico_recadastramentos_RecadastramentoId" FOREIGN KEY (recadastramento_id) REFERENCES recadastramentos ("Id") ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211191013_HistoricoRecadastramento') THEN
+    CREATE INDEX "IX_recadastramento_historico_RecadastramentoId_AlteradoEm" ON recadastramento_historico (recadastramento_id, alterado_em);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211191013_HistoricoRecadastramento') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261211191013_HistoricoRecadastramento', '10.0.15');
     END IF;
 END $EF$;
 COMMIT;

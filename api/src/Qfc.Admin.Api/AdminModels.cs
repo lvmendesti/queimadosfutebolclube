@@ -18,6 +18,7 @@ public sealed class UsuarioAdmin
     public int TentativasFalhas { get; set; }
     public DateTimeOffset? BloqueadoAte { get; set; }
     public DateTimeOffset CriadoEm { get; set; }
+    public DateTimeOffset? UltimoAcessoEm { get; set; }
     public List<CodigoLogin> CodigosLogin { get; set; } = [];
 }
 
@@ -56,6 +57,7 @@ public sealed class AdminDbContext(DbContextOptions<AdminDbContext> options) : D
             entity.Property(x => x.TentativasFalhas).HasColumnName("tentativas_falhas");
             entity.Property(x => x.BloqueadoAte).HasColumnName("bloqueado_ate");
             entity.Property(x => x.CriadoEm).HasColumnName("criado_em");
+            entity.Property(x => x.UltimoAcessoEm).HasColumnName("ultimo_acesso_em");
             entity.HasIndex(x => x.Email).IsUnique();
         });
         modelBuilder.Entity<CodigoLogin>(entity =>
