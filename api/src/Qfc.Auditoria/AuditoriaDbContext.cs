@@ -12,10 +12,12 @@ public sealed class AuditoriaDbContext(DbContextOptions<AuditoriaDbContext> opti
         {
             entity.ToTable("eventos");
             entity.HasKey(x => x.Id);
-            entity.Property(x => x.Acao).HasMaxLength(80).IsRequired();
-            entity.Property(x => x.RegistroId).HasMaxLength(80);
-            entity.Property(x => x.Ip).HasMaxLength(64);
-            entity.Property(x => x.UsuarioId).HasMaxLength(80);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.Quando).HasColumnName("quando");
+            entity.Property(x => x.Acao).HasColumnName("acao").HasMaxLength(80).IsRequired();
+            entity.Property(x => x.RegistroId).HasColumnName("registro_id").HasMaxLength(80);
+            entity.Property(x => x.UsuarioId).HasColumnName("usuario_id").HasMaxLength(80);
+            entity.Property(x => x.Ip).HasColumnName("ip").HasMaxLength(64);
         });
     }
 }

@@ -1,3 +1,5 @@
+using System.Net.Mail;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -16,27 +18,59 @@ public static class UsuarioEndpoints
         group.MapPost("/{id:guid}/resetar-senha", ResetarSenhaAsync);
     }
 
-    private static async Task<IResult> CriarAsync(UsuarioAdmin request, AdminDbContext db, IPasswordHasher<UsuarioAdmin> hasher, IAntiforgery antiforgery, HttpContext context, AuditoriaService auditoria, CancellationToken ct)
+    private static async Task<IResult> CriarAsync(CriarUsuarioRequest request, AdminDbContext db, IPasswordHasher<UsuarioAdmin> hasher, IAntiforgery antiforgery, HttpContext context, AuditoriaService auditoria, CancellationToken ct)
     {
         await antiforgery.ValidateRequestAsync(context);
         var email = request.Email.Trim().ToLowerInvariant();
-        if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Nome) || await db.Usuarios.AnyAsync(x => x.Email == email, ct)) return Results.ValidationProblem(new Dictionary<string, string[]> { ["usuario"] = ["Dados inválidos ou e-mail já cadastrado."] }, statusCode: 422);
+        if (!EmailValido(email) || string.IsNullOrWhiteSpace(request.Nome) || request.Nome.Length > 120 || request.Telefone?.Length > 20 || !Enum.TryParse<PerfilAdmin>(request.Perfil, true, out var perfil) || await db.Usuarios.AnyAsync(x => x.Email == email, ct))
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["usuario"] = ["Dados inválidos, perfil inválido ou e-mail já cadastrado."] }, statusCode: 422);
         var senha = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(18)).TrimEnd('=');
-        request.Id = Guid.NewGuid(); request.Email = email; request.CriadoEm = DateTimeOffset.UtcNow; request.SenhaHash = hasher.HashPassword(request, senha); request.Ativo = true; request.DeveTrocarSenha = true; db.Usuarios.Add(request); await db.SaveChangesAsync(ct); await auditoria.RegistrarAsync(context, "usuario_criado", request.Id.ToString(), ct); return Results.Ok(new { request.Id, senhaTemporaria = senha });
+        var usuario = new UsuarioAdmin { Id = Guid.NewGuid(), Nome = request.Nome.Trim(), Email = email, Telefone = request.Telefone?.Trim(), Perfil = perfil, CriadoEm = DateTimeOffset.UtcNow, Ativo = true, DeveTrocarSenha = true };
+        usuario.SenhaHash = hasher.HashPassword(usuario, senha);
+        db.Usuarios.Add(usuario);
+        await db.SaveChangesAsync(ct);
+        await auditoria.RegistrarAsync(context, "usuario_criado", usuario.Id.ToString(), ct);
+        return Results.Ok(new { usuario.Id, senhaTemporaria = senha });
     }
 
     private static async Task<IResult> AtivarAsync(Guid id, bool ativo, AdminDbContext db, IAntiforgery antiforgery, HttpContext context, AuditoriaService auditoria, CancellationToken ct)
     {
-        await antiforgery.ValidateRequestAsync(context); var usuario = await db.Usuarios.FindAsync([id], ct); if (usuario is null) return Results.NotFound(); usuario.Ativo = ativo; await db.SaveChangesAsync(ct); await auditoria.RegistrarAsync(context, ativo ? "usuario_ativado" : "usuario_desativado", id.ToString(), ct); return Results.NoContent();
+        await antiforgery.ValidateRequestAsync(context);
+        var usuario = await db.Usuarios.FindAsync([id], ct);
+        if (usuario is null) return Results.NotFound();
+        if (!ativo && id == CurrentUserId(context)) return Results.ValidationProblem(new Dictionary<string, string[]> { ["ativo"] = ["Não é permitido desativar o próprio usuário."] }, statusCode: 422);
+        usuario.Ativo = ativo;
+        await db.SaveChangesAsync(ct);
+        await auditoria.RegistrarAsync(context, ativo ? "usuario_ativado" : "usuario_desativado", id.ToString(), ct);
+        return Results.NoContent();
     }
 
-    private static async Task<IResult> PerfilAsync(Guid id, string perfil, AdminDbContext db, IAntiforgery antiforgery, HttpContext context, AuditoriaService auditoria, CancellationToken ct)
+    private static async Task<IResult> PerfilAsync(Guid id, AlterarPerfilRequest request, AdminDbContext db, IAntiforgery antiforgery, HttpContext context, AuditoriaService auditoria, CancellationToken ct)
     {
-        await antiforgery.ValidateRequestAsync(context); if (!Enum.TryParse<PerfilAdmin>(perfil, true, out var valor)) return Results.BadRequest(); var usuario = await db.Usuarios.FindAsync([id], ct); if (usuario is null) return Results.NotFound(); usuario.Perfil = valor; await db.SaveChangesAsync(ct); await auditoria.RegistrarAsync(context, "perfil_usuario_alterado", id.ToString(), ct); return Results.NoContent();
+        await antiforgery.ValidateRequestAsync(context);
+        if (!Enum.TryParse<PerfilAdmin>(request.Perfil, true, out var valor)) return Results.ValidationProblem(new Dictionary<string, string[]> { ["perfil"] = ["Perfil inválido."] }, statusCode: 422);
+        var usuario = await db.Usuarios.FindAsync([id], ct);
+        if (usuario is null) return Results.NotFound();
+        if (id == CurrentUserId(context) && valor != PerfilAdmin.Administrador) return Results.ValidationProblem(new Dictionary<string, string[]> { ["perfil"] = ["Não é permitido rebaixar o próprio usuário."] }, statusCode: 422);
+        usuario.Perfil = valor;
+        await db.SaveChangesAsync(ct);
+        await auditoria.RegistrarAsync(context, "perfil_usuario_alterado", id.ToString(), ct);
+        return Results.NoContent();
     }
 
     private static async Task<IResult> ResetarSenhaAsync(Guid id, AdminDbContext db, IPasswordHasher<UsuarioAdmin> hasher, IAntiforgery antiforgery, HttpContext context, AuditoriaService auditoria, CancellationToken ct)
     {
-        await antiforgery.ValidateRequestAsync(context); var usuario = await db.Usuarios.FindAsync([id], ct); if (usuario is null) return Results.NotFound(); var senha = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(18)).TrimEnd('='); usuario.SenhaHash = hasher.HashPassword(usuario, senha); usuario.DeveTrocarSenha = true; await db.SaveChangesAsync(ct); await auditoria.RegistrarAsync(context, "senha_usuario_resetada", id.ToString(), ct); return Results.Ok(new { senhaTemporaria = senha });
+        await antiforgery.ValidateRequestAsync(context);
+        var usuario = await db.Usuarios.FindAsync([id], ct);
+        if (usuario is null) return Results.NotFound();
+        var senha = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(18)).TrimEnd('=');
+        usuario.SenhaHash = hasher.HashPassword(usuario, senha);
+        usuario.DeveTrocarSenha = true;
+        await db.SaveChangesAsync(ct);
+        await auditoria.RegistrarAsync(context, "senha_usuario_resetada", id.ToString(), ct);
+        return Results.Ok(new { senhaTemporaria = senha });
     }
+
+    private static Guid CurrentUserId(HttpContext context) => Guid.Parse(context.User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private static bool EmailValido(string email) { try { return new MailAddress(email).Address == email; } catch (FormatException) { return false; } }
 }

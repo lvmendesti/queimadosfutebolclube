@@ -106,6 +106,7 @@ jobs:
             fi
             sleep 3
           done
+          docker compose -p qfc exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d qfc_auditoria -f /migracoes/auditoria.sql' </dev/null
           docker compose -p qfc exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -v admin_password="$QFC_ADMIN_DB_PASSWORD" -f /migracoes/admin.sql' </dev/null
           docker compose -p qfc exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d qfc_socios -f /migracoes/socios.sql' </dev/null
           docker compose -p qfc --profile apis pull socio-api admin-api publico-api

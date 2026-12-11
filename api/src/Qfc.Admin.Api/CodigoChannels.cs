@@ -64,4 +64,6 @@ public static class CodigoRateLimiter
             fila.Enqueue(agora); return true;
         }
     }
+
+    public static bool UltimoCodigoPermite(DateTimeOffset? criadoEm, DateTimeOffset agora) => criadoEm is null || agora - criadoEm.Value >= TimeSpan.FromSeconds(60);
 }

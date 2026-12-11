@@ -43,7 +43,9 @@ http://www.queimadosfutebolclube.com.br {
 # Área do sócio.
 http://socio.queimadosfutebolclube.com.br {
   import seguranca
-  reverse_proxy socio-api:8080
+  reverse_proxy socio-api:8080 {
+    header_up X-Forwarded-For {client_ip}
+  }
 }
 
 # Painel da diretoria: app Vue (web/admin) + Qfc.Admin.Api em /api/*.
@@ -57,7 +59,9 @@ http://admin.queimadosfutebolclube.com.br {
   respond @foraDaLista 403
 
   handle_path /api/* {
-    reverse_proxy admin-api:8080
+    reverse_proxy admin-api:8080 {
+      header_up X-Forwarded-For {client_ip}
+    }
   }
 
   handle {
@@ -77,10 +81,14 @@ http://api.queimadosfutebolclube.com.br {
 
   # Recadastramento público é recebido pelo Qfc.Socio.Api (banco qfc_socios).
   handle /v1/recadastramentos* {
-    reverse_proxy socio-api:8080
+    reverse_proxy socio-api:8080 {
+      header_up X-Forwarded-For {client_ip}
+    }
   }
 
   handle {
-    reverse_proxy publico-api:8080
+    reverse_proxy publico-api:8080 {
+      header_up X-Forwarded-For {client_ip}
+    }
   }
 }

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.DataProtection;
 using Qfc.Compartilhado;
 using Qfc.Auditoria;
 using Qfc.Socios;
@@ -19,6 +20,7 @@ if (args.Length > 0 && args[0].Equals("criar-admin", StringComparison.OrdinalIgn
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddHealthChecks();
+builder.Services.AddDataProtection();
 builder.Services.AddDbContext<AdminDbContext>(options => options.UseNpgsql(builder.Configuration["QFC_ADMIN_CONNECTION"] ?? builder.Configuration.GetConnectionString("Admin")));
 builder.Services.AddDbContext<SociosDbContext>(options => options.UseNpgsql(builder.Configuration["QFC_SOCIOS_CONNECTION"] ?? builder.Configuration.GetConnectionString("Socios")));
 builder.Services.AddDbContext<AuditoriaDbContext>(options => options.UseNpgsql(builder.Configuration["QFC_AUDITORIA_CONNECTION"] ?? builder.Configuration.GetConnectionString("Auditoria")));
@@ -83,6 +85,18 @@ var app = builder.Build();
 app.UseForwardedHeaders();
 app.UseCors("admin");
 app.UseAuthentication();
+app.Use(async (context, next) =>
+{
+    var trocaObrigatoria = context.User.Identity?.IsAuthenticated == true &&
+        bool.TryParse(context.User.FindFirstValue("deve_trocar_senha"), out var deveTrocar) && deveTrocar;
+    var permitido = SenhaTemporariaPolicy.PodeAcessar(context.Request.Path);
+    if (trocaObrigatoria && !permitido)
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return;
+    }
+    await next();
+});
 app.UseAuthorization();
 if (app.Environment.IsDevelopment())
 {
