@@ -21,7 +21,7 @@ public static class AdminEndpoints
         group.MapGet("/exportar.csv", ExportarAsync).RequireAuthorization("Administrador");
     }
 
-    private static async Task<IResult> ListarAsync(SociosDbContext db, IFieldProtector protector, RecadastramentoFiltro filtro, ClaimsPrincipal user, CancellationToken ct)
+    private static async Task<IResult> ListarAsync(SociosDbContext db, IFieldProtector protector, [AsParameters] RecadastramentoFiltro filtro, ClaimsPrincipal user, CancellationToken ct)
     {
         var query = db.Recadastramentos.AsNoTracking().Include(x => x.Titular).AsQueryable();
         if (Enum.TryParse<StatusRecadastramento>(filtro.Status, true, out var status)) query = query.Where(x => x.Status == status);
