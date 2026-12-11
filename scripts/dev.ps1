@@ -61,15 +61,17 @@ $env:ASPNETCORE_ENVIRONMENT = 'LocalProd'
 $env:QFC_EXTERNAL_MESSAGES_ENABLED = 'false'
 $env:QFC_WHATSAPP_ENABLED = 'false'
 $env:QFC_ADMIN_ORIGIN = 'http://localhost:5173'
-$env:QFC_APPLY_MIGRATIONS = 'true'
+$env:QFC_APPLY_MIGRATIONS = 'false'
 $env:QFC_ADMIN_API_TARGET = 'http://localhost:5008'
 $env:QFC_DATA_PROTECTION_KEYS_PATH = Join-Path $Root '.data/admin-keys-local'
 New-Item -ItemType Directory -Force -Path $env:QFC_DATA_PROTECTION_KEYS_PATH | Out-Null
+$logDir = Join-Path $Root '.data/admin-local'
+New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 
 $api = $null; $admin = $null
 try {
-    $api = Start-Process -FilePath 'dotnet' -ArgumentList @('watch', 'run', '--project', $ApiProject, '--no-launch-profile', '--urls', 'http://localhost:5008') -WorkingDirectory $Root -PassThru
-    $admin = Start-Process -FilePath 'npm.cmd' -ArgumentList @('run', 'dev', '--workspace', '@qfc/web-admin') -WorkingDirectory $Root -PassThru
+    $api = Start-Process -FilePath 'dotnet' -ArgumentList @('watch', 'run', '--project', $ApiProject, '--no-launch-profile', '--urls', 'http://localhost:5008') -WorkingDirectory $Root -RedirectStandardOutput (Join-Path $logDir 'api.stdout.log') -RedirectStandardError (Join-Path $logDir 'api.stderr.log') -PassThru
+    $admin = Start-Process -FilePath 'npm.cmd' -ArgumentList @('run', 'dev', '--workspace', '@qfc/web-admin') -WorkingDirectory $Root -RedirectStandardOutput (Join-Path $logDir 'admin.stdout.log') -RedirectStandardError (Join-Path $logDir 'admin.stderr.log') -PassThru
     Write-Host 'API: http://localhost:5008 | Admin: http://localhost:5173' -ForegroundColor Cyan
     Write-Host 'Modo LocalProd ativo. Mensagens externas desabilitadas.' -ForegroundColor Yellow
     while (-not $api.HasExited -and -not $admin.HasExited) { Start-Sleep -Seconds 1 }
