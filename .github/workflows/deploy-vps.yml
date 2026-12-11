@@ -1,0 +1,137 @@
+name: Publicar site e painel admin na VPS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'content/**'
+      - 'packages/**'
+      - 'web/admin/**'
+      - 'infra/vps/**'
+      - 'infra/postgres/init.sql'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/deploy-vps.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Validar conteúdo e tipos
+        run: npm run check --workspace @qfc/site
+
+      - name: Gerar site estático
+        env:
+          NUXT_APP_BASE_URL: /
+        run: npm run generate --workspace @qfc/site
+
+      - name: Remover arquivos que não vão para produção
+        run: |
+          rm -rf site/.output/public/api
+          rm -f site/.output/public/CNAME
+          if find site/.output/public -name '*.php' | grep -q .; then
+            echo "Há arquivos PHP no build; abortando." >&2
+            exit 1
+          fi
+
+      - name: Gerar painel admin
+        run: npm run build --workspace @qfc/web-admin
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site/.output/public
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: admin
+          path: web/admin/dist
+          retention-days: 7
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: producao
+      url: https://queimadosfutebolclube.com.br
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            infra/vps
+            infra/postgres
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: site-build
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: admin
+          path: admin-build
+
+      - name: Configurar SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Enviar site e infraestrutura
+        env:
+          ALVO: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+        run: |
+          SSH="ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=yes"
+          $SSH "$ALVO" 'mkdir -p /opt/qfc/site /opt/qfc/admin /opt/qfc/postgres'
+          rsync -az --delete -e "$SSH" site-build/ "$ALVO":/opt/qfc/site/
+          rsync -az --delete -e "$SSH" admin-build/ "$ALVO":/opt/qfc/admin/
+          rsync -az -e "$SSH" infra/vps/Caddyfile infra/vps/docker-compose.yml "$ALVO":/opt/qfc/
+          rsync -az -e "$SSH" infra/postgres/init.sql "$ALVO":/opt/qfc/postgres/
+
+      - name: Subir/recarregar Caddy (recria se o docker-compose mudou)
+        env:
+          ALVO: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+        run: |
+          ssh -i ~/.ssh/deploy "$ALVO" '
+            set -e
+            cd /opt/qfc
+            docker compose up -d caddy
+            docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+          '
+
+      - name: Verificar publicação
+        run: |
+          verificar() {
+            for i in 1 2 3 4 5 6; do
+              if curl -fsS -o /dev/null "$1"; then echo "OK: $1"; return 0; fi
+              sleep 10
+            done
+            echo "Não respondeu: $1" >&2; return 1
+          }
+          verificar https://queimadosfutebolclube.com.br/
+          # O admin pode estar restrito por IP (403); só conferimos que o HTTPS responde.
+          curl -sS -o /dev/null -w 'admin: HTTP %{http_code}\n' https://admin.queimadosfutebolclube.com.br/

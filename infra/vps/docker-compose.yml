@@ -1,3 +1,6 @@
+# Uso na VPS (em /opt/qfc):
+#   docker compose up -d                  -> só Caddy + site estático
+#   docker compose --profile apis up -d   -> também APIs e PostgreSQL (quando as imagens existirem)
 services:
   caddy:
     image: caddy:2.10-alpine
@@ -5,24 +8,28 @@ services:
     ports:
       - "80:80"
       - "443:443"
+      - "443:443/udp"
+    environment:
+      CADDY_EMAIL: ${CADDY_EMAIL}
+      QFC_ADMIN_IPS: ${QFC_ADMIN_IPS:-0.0.0.0/0 ::/0}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv/site:ro
+      - ./admin:/srv/admin:ro
       - caddy_data:/data
       - caddy_config:/config
-    depends_on:
-      - socio-api
-      - admin-api
-      - publico-api
 
   socio-api:
-    image: ghcr.io/queimadosfc/socio-api:etapa-0
+    profiles: [apis]
+    image: ghcr.io/lvmendesti/qfc-socio-api:${QFC_API_TAG:-latest}
     restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__Socios: ${QFC_SOCIOS_CONNECTION}
 
   admin-api:
-    image: ghcr.io/queimadosfc/admin-api:etapa-0
+    profiles: [apis]
+    image: ghcr.io/lvmendesti/qfc-admin-api:${QFC_API_TAG:-latest}
     restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Production
@@ -31,13 +38,15 @@ services:
       ConnectionStrings__Auditoria: ${QFC_AUDITORIA_CONNECTION}
 
   publico-api:
-    image: ghcr.io/queimadosfc/publico-api:etapa-0
+    profiles: [apis]
+    image: ghcr.io/lvmendesti/qfc-publico-api:${QFC_API_TAG:-latest}
     restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__Conteudo: ${QFC_CONTEUDO_CONNECTION}
 
   postgres:
+    profiles: [apis]
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
@@ -45,9 +54,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_SUPERPASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ../postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
-    networks:
-      - default
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
 
 volumes:
   caddy_data:

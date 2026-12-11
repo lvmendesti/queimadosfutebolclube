@@ -1,0 +1,99 @@
+name: APIs - testes e imagens
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'api/**'
+      - '.github/workflows/api-imagens.yml'
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: 'Subir as APIs na VPS depois de gerar as imagens'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: api-imagens
+  cancel-in-progress: false
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build e testes
+        working-directory: api
+        run: |
+          dotnet restore Qfc.sln
+          dotnet build Qfc.sln -c Release --no-restore
+          dotnet test Qfc.sln -c Release --no-build
+
+  imagens:
+    needs: testes
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - projeto: Qfc.Socio.Api
+            imagem: qfc-socio-api
+          - projeto: Qfc.Admin.Api
+            imagem: qfc-admin-api
+          - projeto: Qfc.Publico.Api
+            imagem: qfc-publico-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: api
+          file: api/Dockerfile
+          build-args: PROJETO=${{ matrix.projeto }}
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/${{ matrix.imagem }}:latest
+            ghcr.io/${{ github.repository_owner }}/${{ matrix.imagem }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.imagem }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.imagem }}
+
+  publicar:
+    if: github.event_name == 'workflow_dispatch' && inputs.publicar
+    needs: imagens
+    runs-on: ubuntu-latest
+    environment:
+      name: producao
+    steps:
+      - name: Configurar SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Atualizar APIs na VPS
+        env:
+          ALVO: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+          TAG: ${{ github.sha }}
+        run: |
+          ssh -i ~/.ssh/deploy "$ALVO" "
+            set -e
+            cd /opt/qfc
+            export QFC_API_TAG=$TAG
+            docker compose --profile apis pull socio-api admin-api publico-api
+            docker compose --profile apis up -d
+          "

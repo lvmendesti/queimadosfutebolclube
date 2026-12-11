@@ -8,3 +8,8 @@ node_modules/
 site/dist/
 sistema/vendor/
 logs/
+
+# Builds (.NET e apps web) — nunca versionar
+**/bin/
+**/obj/
+web/*/dist/

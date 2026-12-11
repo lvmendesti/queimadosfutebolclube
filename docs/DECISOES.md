@@ -14,6 +14,7 @@
 | 2026-12-09 | Pagamentos atrás de PaymentGateway | Gateway ainda não escolhido |
 | 2026-12-09 | Instagram só por exportação oficial ou Graph API | Termos do Instagram proíbem scraping |
 | 2026-12-09 | Três zonas (site, socio., admin.) e quatro bancos separados com papéis próprios | Reduzir impacto de invasão e cumprir LGPD |
+| 2026-12-11 | Site, painel e APIs na VPS KVM 1 (72.62.137.230) atrás do Caddy; publicação por GitHub Actions (`deploy-vps.yml`, `api-imagens.yml`); GitHub Pages desativado | Conta não tem plano Premium; uma VPS com Caddy + Docker atende site, painel e APIs com HTTPS automático |
 | pendente | Gateway de pagamento | Diretoria decide antes da fase 2 |
 | 2026-12-09 | Auditoria npm da etapa 02: Nuxt atualizado para 3.21.11 sem `--force` | O audit do workspace do site registrou 0 críticas, 5 altas e 25 moderadas, transitivas do lockfile compartilhado; não há correção segura sem mudança maior nesta etapa. Revisar antes da publicação. |
 | pendente | Prazo de comunicação de incidente à ANPD | Validar com advogado |
