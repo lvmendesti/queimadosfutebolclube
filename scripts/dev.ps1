@@ -67,6 +67,7 @@ if ($Db -eq 'prod') {
 
 $env:ASPNETCORE_ENVIRONMENT = 'LocalProd'
 $env:QFC_EXTERNAL_MESSAGES_ENABLED = 'false'
+$env:QFC_DEV_AUTH_NO_EMAIL = 'true'
 $env:QFC_WHATSAPP_ENABLED = 'false'
 $env:QFC_ADMIN_ORIGIN = 'http://localhost:5173'
 $env:QFC_APPLY_MIGRATIONS = 'false'

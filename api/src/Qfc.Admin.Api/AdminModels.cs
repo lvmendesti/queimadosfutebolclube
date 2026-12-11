@@ -81,7 +81,7 @@ public sealed class AdminDbContext(DbContextOptions<AdminDbContext> options) : D
 public sealed record LoginRequest(string Email, string Senha);
 public sealed record VerificarCodigoRequest(string Codigo);
 public sealed record TrocarSenhaRequest(string SenhaAtual, string NovaSenha);
-public sealed record LoginResponse(bool CodigoEnviado, bool DeveTrocarSenha, string Canal);
+public sealed record LoginResponse(bool CodigoEnviado, bool DeveTrocarSenha, string Canal, bool RequerCodigo = true, UsuarioSessao? Sessao = null, string? CsrfToken = null);
 public sealed record UsuarioSessao(Guid Id, string Nome, PerfilAdmin Perfil, bool DeveTrocarSenha);
 public sealed record RecadastramentoFiltro(string? Status, DateTimeOffset? De, DateTimeOffset? Ate, string? Busca, int Pagina = 1, int Tamanho = 20);
 public sealed record AlterarStatusRequest(string Status, string? Observacao);

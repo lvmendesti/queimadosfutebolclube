@@ -30,7 +30,7 @@ public static class AuthEndpoints
             bool.Parse(user.FindFirstValue("deve_trocar_senha") ?? "false")))).RequireAuthorization();
     }
 
-    private static async Task<IResult> LoginAsync(HttpContext context, LoginRequest request, AdminDbContext db, IPasswordHasher<UsuarioAdmin> hasher, AuditoriaService auditoria, CanalEmail canal, IAntiforgery antiforgery, IDataProtectionProvider protection, CancellationToken ct)
+    private static async Task<IResult> LoginAsync(HttpContext context, LoginRequest request, AdminDbContext db, IPasswordHasher<UsuarioAdmin> hasher, AuditoriaService auditoria, CanalEmail canal, IAntiforgery antiforgery, IDataProtectionProvider protection, IWebHostEnvironment environment, IConfiguration configuration, CancellationToken ct)
     {
         await antiforgery.ValidateRequestAsync(context);
         var email = request.Email.Trim().ToLowerInvariant();
@@ -52,6 +52,15 @@ public static class AuthEndpoints
         usuario.BloqueadoAte = null;
         usuario.UltimoAcessoEm = DateTimeOffset.UtcNow;
         var agora = DateTimeOffset.UtcNow;
+        var semCodigoNoDesenvolvimento = (environment.IsDevelopment() || environment.IsEnvironment("LocalProd")) && configuration.GetValue("QFC_DEV_AUTH_NO_EMAIL", false);
+        if (semCodigoNoDesenvolvimento)
+        {
+            await db.SaveChangesAsync(ct);
+            await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, CriarPrincipal(usuario));
+            await auditoria.RegistrarAsync(context, "login_ok", cancellationToken: ct);
+            var csrfLocal = antiforgery.GetAndStoreTokens(context).RequestToken;
+            return Results.Ok(new LoginResponse(false, usuario.DeveTrocarSenha, "Local", false, new UsuarioSessao(usuario.Id, usuario.Nome, usuario.Perfil, usuario.DeveTrocarSenha), csrfLocal));
+        }
         var ultimo = await db.CodigosLogin.Where(x => x.UsuarioId == usuario.Id).OrderByDescending(x => x.CriadoEm).Select(x => (DateTimeOffset?)x.CriadoEm).FirstOrDefaultAsync(ct);
         if (!CodigoRateLimiter.PodeEnviar(usuario.Id) || !CodigoRateLimiter.UltimoCodigoPermite(ultimo, agora)) return Results.StatusCode(StatusCodes.Status429TooManyRequests);
         var codigo = CodigoLoginService.GerarCodigo();
