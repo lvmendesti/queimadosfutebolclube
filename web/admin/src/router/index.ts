@@ -13,7 +13,7 @@ import AccountPage from '../pages/AccountPage.vue'
 const router = createRouter({ history: createWebHistory(), routes: [
   { path: '/login', component: LoginPage, meta: { publico: true } },
   { path: '/codigo', component: CodePage, meta: { publico: true } },
-  { path: '/trocar-senha', component: ChangePasswordPage },
+  { path: '/trocar-senha', component: ChangePasswordPage, meta: { publico: true } },
   { path: '/', name: 'Painel', component: DashboardPage },
   { path: '/recadastramentos', name: 'Recadastramentos', component: RecadastramentosPage },
   { path: '/recadastramentos/:id', name: 'Detalhe do recadastramento', component: RecadastroDetailPage, meta: { secretaria: true } },
@@ -24,8 +24,8 @@ const router = createRouter({ history: createWebHistory(), routes: [
 export function podeAcessarRota(perfil: string | undefined, meta: Record<string, unknown>) { if (meta.administrador && perfil !== 'Administrador') return false; if (meta.secretaria && perfil === 'Diretoria') return false; return true }
 router.beforeEach(async to => {
   const auth = useAuthStore()
-  if (!auth.pronto) await auth.iniciar()
   if (to.meta.publico) return auth.autenticado && to.path === '/login' ? '/' : true
+  if (!auth.pronto) await auth.iniciar()
   if (!auth.autenticado) return '/login'
   if (auth.sessao?.deveTrocarSenha && !['/trocar-senha', '/minha-conta'].includes(to.path)) return '/trocar-senha'
   if (!podeAcessarRota(auth.sessao?.perfil, to.meta)) return to.meta.administrador ? '/' : '/recadastramentos'
