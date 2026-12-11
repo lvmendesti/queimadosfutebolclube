@@ -1,10 +1,12 @@
 {
-  email {$CADDY_EMAIL}
+  auto_https off
+  servers {
+    trusted_proxies static 172.16.0.0/12
+  }
 }
 
 (seguranca) {
   header {
-    Strict-Transport-Security "max-age=31536000; includeSubDomains"
     X-Content-Type-Options "nosniff"
     Referrer-Policy "strict-origin-when-cross-origin"
     X-Frame-Options "DENY"
@@ -14,7 +16,7 @@
 }
 
 # Site institucional (Nuxt estático). Os arquivos chegam pelo workflow deploy-vps.yml.
-queimadosfutebolclube.com.br {
+http://queimadosfutebolclube.com.br {
   import seguranca
   encode zstd gzip
   root * /srv/site
@@ -34,19 +36,19 @@ queimadosfutebolclube.com.br {
   }
 }
 
-www.queimadosfutebolclube.com.br {
+http://www.queimadosfutebolclube.com.br {
   redir https://queimadosfutebolclube.com.br{uri} permanent
 }
 
 # Área do sócio.
-socio.queimadosfutebolclube.com.br {
+http://socio.queimadosfutebolclube.com.br {
   import seguranca
   reverse_proxy socio-api:8080
 }
 
 # Painel da diretoria: app Vue (web/admin) + Qfc.Admin.Api em /api/*.
 # QFC_ADMIN_IPS (no .env da VPS) restringe por IP; padrão libera todos.
-admin.queimadosfutebolclube.com.br {
+http://admin.queimadosfutebolclube.com.br {
   import seguranca
   header X-Robots-Tag "noindex, nofollow"
   header Cache-Control "no-store"
@@ -67,7 +69,7 @@ admin.queimadosfutebolclube.com.br {
   }
 }
 
-api.queimadosfutebolclube.com.br {
+http://api.queimadosfutebolclube.com.br {
   import seguranca
   request_body {
     max_size 64KB

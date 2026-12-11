@@ -1,16 +1,15 @@
+name: qfc
+
 # Uso na VPS (em /opt/qfc):
 #   docker compose up -d                  -> só Caddy + site estático
 #   docker compose --profile apis up -d   -> também APIs e PostgreSQL (quando as imagens existirem)
 services:
   caddy:
+    container_name: qfc-caddy
     image: caddy:2.10-alpine
     restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
+    mem_limit: 64m
     environment:
-      CADDY_EMAIL: ${CADDY_EMAIL}
       QFC_ADMIN_IPS: ${QFC_ADMIN_IPS:-0.0.0.0/0 ::/0}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
@@ -18,10 +17,14 @@ services:
       - ./admin:/srv/admin:ro
       - caddy_data:/data
       - caddy_config:/config
+    networks:
+      - default
+      - npm
   socio-api:
     profiles: [apis]
     image: ghcr.io/lvmendesti/qfc-socio-api:${QFC_API_TAG:-latest}
     restart: unless-stopped
+    mem_limit: 256m
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
       ConnectionStrings__Socios: ${QFC_SOCIOS_CONNECTION}
@@ -34,6 +37,7 @@ services:
     profiles: [apis]
     image: ghcr.io/lvmendesti/qfc-admin-api:${QFC_API_TAG:-latest}
     restart: unless-stopped
+    mem_limit: 192m
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__Socios: ${QFC_SOCIOS_CONNECTION}
@@ -44,6 +48,7 @@ services:
     profiles: [apis]
     image: ghcr.io/lvmendesti/qfc-publico-api:${QFC_API_TAG:-latest}
     restart: unless-stopped
+    mem_limit: 192m
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__Conteudo: ${QFC_CONTEUDO_CONNECTION}
@@ -52,12 +57,19 @@ services:
     profiles: [apis]
     image: postgres:17-alpine
     restart: unless-stopped
+    mem_limit: 384m
     environment:
       POSTGRES_USER: ${POSTGRES_SUPERUSER}
       POSTGRES_PASSWORD: ${POSTGRES_SUPERPASSWORD}
+      QFC_SOCIOS_DB_PASSWORD: ${QFC_SOCIOS_DB_PASSWORD}
+      QFC_FINANCEIRO_DB_PASSWORD: ${QFC_FINANCEIRO_DB_PASSWORD}
+      QFC_AUDITORIA_DB_PASSWORD: ${QFC_AUDITORIA_DB_PASSWORD}
+      QFC_CONTEUDO_DB_PASSWORD: ${QFC_CONTEUDO_DB_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./postgres/02-senhas.sh:/docker-entrypoint-initdb.d/02-senhas.sh:ro
+      - ./postgres/migracoes:/migracoes:ro
 
 volumes:
   caddy_data:
@@ -69,3 +81,6 @@ networks:
     ipam:
       config:
         - subnet: 172.30.0.0/24
+  npm:
+    external: true
+    name: nginx-proxy-manager_default

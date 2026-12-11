@@ -9,7 +9,7 @@ on:
       - 'packages/**'
       - 'web/admin/**'
       - 'infra/vps/**'
-      - 'infra/postgres/init.sql'
+      - 'infra/postgres/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/deploy-vps.yml'
@@ -110,7 +110,7 @@ jobs:
           rsync -az --delete -e "$SSH" site-build/ "$ALVO":/opt/qfc/site/
           rsync -az --delete -e "$SSH" admin-build/ "$ALVO":/opt/qfc/admin/
           rsync -az -e "$SSH" infra/vps/Caddyfile infra/vps/docker-compose.yml "$ALVO":/opt/qfc/
-          rsync -az -e "$SSH" infra/postgres/init.sql "$ALVO":/opt/qfc/postgres/
+          rsync -az --delete -e "$SSH" infra/postgres/ "$ALVO":/opt/qfc/postgres/
 
       - name: Subir/recarregar Caddy (recria se o docker-compose mudou)
         env:
@@ -119,8 +119,8 @@ jobs:
           ssh -i ~/.ssh/deploy "$ALVO" '
             set -e
             cd /opt/qfc
-            docker compose up -d caddy
-            docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+            docker compose -p qfc up -d caddy
+            docker compose -p qfc exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
           '
 
       - name: Verificar publicação

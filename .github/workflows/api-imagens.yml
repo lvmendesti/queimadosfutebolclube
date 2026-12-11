@@ -90,10 +90,22 @@ jobs:
           ALVO: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
           TAG: ${{ github.sha }}
         run: |
-          ssh -i ~/.ssh/deploy "$ALVO" "
-            set -e
-            cd /opt/qfc
-            export QFC_API_TAG=$TAG
-            docker compose --profile apis pull socio-api admin-api publico-api
-            docker compose --profile apis up -d
-          "
+          ssh -i ~/.ssh/deploy "$ALVO" "QFC_API_TAG=$TAG bash -s" <<'REMOTE'
+          set -e
+          cd /opt/qfc
+          export QFC_API_TAG
+          docker compose -p qfc --profile apis up -d postgres
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            if docker compose -p qfc exec -T postgres sh -c 'pg_isready -U "$POSTGRES_USER" -d qfc_socios'; then
+              break
+            fi
+            if [ "$i" = 10 ]; then
+              echo "PostgreSQL não ficou pronto" >&2
+              exit 1
+            fi
+            sleep 3
+          done
+          docker compose -p qfc exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d qfc_socios -f /migracoes/socios.sql'
+          docker compose -p qfc --profile apis pull socio-api admin-api publico-api
+          docker compose -p qfc --profile apis up -d socio-api admin-api publico-api
+          REMOTE
