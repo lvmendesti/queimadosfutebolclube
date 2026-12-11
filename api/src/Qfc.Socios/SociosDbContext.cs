@@ -8,6 +8,7 @@ public sealed class SociosDbContext(DbContextOptions<SociosDbContext> options) :
     public DbSet<RecadastramentoTitular> RecadastramentoTitulares => Set<RecadastramentoTitular>();
     public DbSet<RecadastramentoEndereco> RecadastramentoEnderecos => Set<RecadastramentoEndereco>();
     public DbSet<RecadastramentoDependente> RecadastramentoDependentes => Set<RecadastramentoDependente>();
+    public DbSet<RecadastramentoHistorico> RecadastramentoHistoricos => Set<RecadastramentoHistorico>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -20,9 +21,11 @@ public sealed class SociosDbContext(DbContextOptions<SociosDbContext> options) :
             entity.Property(x => x.Protocolo).HasMaxLength(32).IsRequired();
             entity.Property(x => x.PoliticaPrivacidadeVersao).HasMaxLength(32).IsRequired();
             entity.Property(x => x.StatusObservacao).HasMaxLength(1000);
+            entity.Property(x => x.ObservacoesInternasCriptografada).HasColumnName("observacoes_internas_criptografada").HasMaxLength(4000);
             entity.HasOne(x => x.Titular).WithOne(x => x.Recadastramento).HasForeignKey<RecadastramentoTitular>(x => x.RecadastramentoId).OnDelete(DeleteBehavior.Cascade);
             entity.HasOne(x => x.Endereco).WithOne(x => x.Recadastramento).HasForeignKey<RecadastramentoEndereco>(x => x.RecadastramentoId).OnDelete(DeleteBehavior.Cascade);
             entity.HasMany(x => x.Dependentes).WithOne(x => x.Recadastramento).HasForeignKey(x => x.RecadastramentoId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasMany(x => x.Historico).WithOne(x => x.Recadastramento).HasForeignKey(x => x.RecadastramentoId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<RecadastramentoTitular>(entity =>
@@ -30,6 +33,7 @@ public sealed class SociosDbContext(DbContextOptions<SociosDbContext> options) :
             entity.ToTable("recadastramento_titulares");
             entity.HasKey(x => x.RecadastramentoId);
             entity.Property(x => x.NomeCriptografado).HasMaxLength(512).IsRequired();
+            entity.Property(x => x.NomeIndice).HasColumnName("nome_indice").HasMaxLength(64).IsRequired();
             entity.Property(x => x.DataNascimentoCriptografada).HasMaxLength(128).IsRequired();
             entity.Property(x => x.CpfCriptografado).HasMaxLength(128);
             entity.Property(x => x.CpfIndice).HasMaxLength(64);
@@ -40,6 +44,7 @@ public sealed class SociosDbContext(DbContextOptions<SociosDbContext> options) :
             entity.Property(x => x.NumeroTituloCriptografado).HasMaxLength(128);
             entity.Property(x => x.CategoriaTitulo).HasMaxLength(32).IsRequired();
             entity.HasIndex(x => x.CpfIndice);
+            entity.HasIndex(x => x.NomeIndice);
             entity.HasIndex(x => x.EmailIndice);
             entity.HasIndex(x => x.TelefoneIndice);
         });
@@ -64,6 +69,24 @@ public sealed class SociosDbContext(DbContextOptions<SociosDbContext> options) :
             entity.Property(x => x.NomeCriptografado).HasMaxLength(512).IsRequired();
             entity.Property(x => x.Parentesco).HasMaxLength(32).IsRequired();
             entity.Property(x => x.DataNascimentoCriptografada).HasMaxLength(128).IsRequired();
+        });
+
+        modelBuilder.Entity<RecadastramentoHistorico>(entity =>
+        {
+            entity.ToTable("recadastramento_historico");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.RecadastramentoId).HasColumnName("recadastramento_id");
+            entity.Property(x => x.StatusAnterior).HasColumnName("status_anterior");
+            entity.Property(x => x.StatusNovo).HasColumnName("status_novo");
+            entity.Property(x => x.Observacao).HasColumnName("observacao");
+            entity.Property(x => x.AlteradoPor).HasColumnName("alterado_por");
+            entity.Property(x => x.AlteradoEm).HasColumnName("alterado_em");
+            entity.Property(x => x.Observacao).HasMaxLength(1000);
+            entity.Property(x => x.Tipo).HasColumnName("tipo").HasMaxLength(32).IsRequired();
+            entity.Property(x => x.CamposAlterados).HasColumnName("campos_alterados").HasMaxLength(1000);
+            entity.Property(x => x.AlteradoPor).HasMaxLength(80);
+            entity.HasIndex(x => new { x.RecadastramentoId, x.AlteradoEm });
         });
     }
 }

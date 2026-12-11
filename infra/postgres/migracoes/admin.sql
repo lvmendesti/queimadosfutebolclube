@@ -37,6 +37,7 @@ CREATE INDEX IF NOT EXISTS ix_codigos_login_usuario_expira ON codigos_login(usua
 ALTER TABLE codigos_login ADD COLUMN IF NOT EXISTS criado_em timestamptz;
 UPDATE codigos_login SET criado_em = COALESCE(criado_em, expira_em - interval '5 minutes') WHERE criado_em IS NULL;
 ALTER TABLE codigos_login ALTER COLUMN criado_em SET NOT NULL;
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS ultimo_acesso_em timestamptz;
 
 GRANT USAGE ON SCHEMA public TO app_admin;
 GRANT SELECT, INSERT, UPDATE ON TABLE usuarios, codigos_login TO app_admin;

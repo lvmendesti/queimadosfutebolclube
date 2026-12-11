@@ -11,12 +11,16 @@ RUN test -n "$PROJETO" \
  && dotnet publish "src/${PROJETO}/${PROJETO}.csproj" -c Release -o /app --no-restore /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:${DOTNET_VERSION} AS final
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libgssapi-krb5-2 \
+ && rm -rf /var/lib/apt/lists/*
 ARG PROJETO
 ENV ASPNETCORE_HTTP_PORTS=8080 \
     DOTNET_RUNNING_IN_CONTAINER=true \
     QFC_ENTRADA=${PROJETO}.dll
 WORKDIR /app
 COPY --from=build /app .
+RUN mkdir -p /keys && chown -R $APP_UID /keys
 USER $APP_UID
 EXPOSE 8080
 ENTRYPOINT ["sh", "-c", "exec dotnet \"$QFC_ENTRADA\""]

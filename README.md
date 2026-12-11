@@ -23,6 +23,34 @@ Pacote inicial para o Codex criar o site institucional e o sistema de sócios e 
 
 ## Como usar
 
+### Rodando localmente
+
+Para abrir o painel com hot reload e a Admin.Api local:
+
+```powershell
+Copy-Item .env.prod.local.example .env.prod.local
+# preencha as conexões e as chaves somente na cópia local
+.\scripts\dev.ps1
+```
+
+O padrão usa as conexões de produção do arquivo `.env.prod.local`, sempre com `Ssl Mode=Require`, e inicia a API em `http://localhost:5008` e o admin em `http://localhost:5173`. O ambiente aparece no painel como `LOCAL → BANCO DE PRODUÇÃO`. O envio de e-mail e WhatsApp fica desabilitado.
+
+Para usar o Postgres local do Docker:
+
+```powershell
+.\scripts\dev.ps1 -Db local
+```
+
+O modo local sobe somente o serviço Postgres com uma porta local e aplica os scripts idempotentes de schema. O modo `LocalProd` pode aplicar as migrações pendentes de sócios no startup e registra no log o nome de cada migração.
+
+Antes do lançamento, a limpeza exige backup e a confirmação literal `LIMPAR`:
+
+```powershell
+.\scripts\limpar-base.ps1 -Db local
+```
+
+Use `-Db prod` somente após conferir os backups e a conexão. A limpeza preserva usuários administrativos e tabelas de domínio; os bancos de sócios e auditoria são transacionados separadamente, pois o PostgreSQL não suporta uma transação entre bancos.
+
 ### Pelo script (Codex CLI)
 ```bash
 chmod +x scripts/codex-etapas.sh

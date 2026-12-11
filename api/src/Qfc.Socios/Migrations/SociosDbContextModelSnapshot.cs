@@ -35,6 +35,11 @@ namespace Qfc.Socios.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("ObservacoesInternasCriptografada")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("observacoes_internas_criptografada");
+
                     b.Property<string>("PoliticaPrivacidadeVersao")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -144,6 +149,57 @@ namespace Qfc.Socios.Migrations
                     b.ToTable("recadastramento_enderecos", (string)null);
                 });
 
+            modelBuilder.Entity("Qfc.Socios.RecadastramentoHistorico", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("AlteradoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("alterado_em");
+
+                    b.Property<string>("AlteradoPor")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("alterado_por");
+
+                    b.Property<string>("CamposAlterados")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("campos_alterados");
+
+                    b.Property<string>("Observacao")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("observacao");
+
+                    b.Property<Guid>("RecadastramentoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recadastramento_id");
+
+                    b.Property<int?>("StatusAnterior")
+                        .HasColumnType("integer")
+                        .HasColumnName("status_anterior");
+
+                    b.Property<int>("StatusNovo")
+                        .HasColumnType("integer")
+                        .HasColumnName("status_novo");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("tipo");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecadastramentoId", "AlteradoEm");
+
+                    b.ToTable("recadastramento_historico", (string)null);
+                });
+
             modelBuilder.Entity("Qfc.Socios.RecadastramentoTitular", b =>
                 {
                     b.Property<Guid>("RecadastramentoId")
@@ -180,6 +236,12 @@ namespace Qfc.Socios.Migrations
                         .HasMaxLength(512)
                         .HasColumnType("character varying(512)");
 
+                    b.Property<string>("NomeIndice")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("nome_indice");
+
                     b.Property<string>("NumeroTituloCriptografado")
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
@@ -202,6 +264,8 @@ namespace Qfc.Socios.Migrations
                     b.HasIndex("CpfIndice");
 
                     b.HasIndex("EmailIndice");
+
+                    b.HasIndex("NomeIndice");
 
                     b.HasIndex("TelefoneIndice");
 
@@ -230,6 +294,17 @@ namespace Qfc.Socios.Migrations
                     b.Navigation("Recadastramento");
                 });
 
+            modelBuilder.Entity("Qfc.Socios.RecadastramentoHistorico", b =>
+                {
+                    b.HasOne("Qfc.Socios.Recadastramento", "Recadastramento")
+                        .WithMany("Historico")
+                        .HasForeignKey("RecadastramentoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Recadastramento");
+                });
+
             modelBuilder.Entity("Qfc.Socios.RecadastramentoTitular", b =>
                 {
                     b.HasOne("Qfc.Socios.Recadastramento", "Recadastramento")
@@ -247,6 +322,8 @@ namespace Qfc.Socios.Migrations
 
                     b.Navigation("Endereco")
                         .IsRequired();
+
+                    b.Navigation("Historico");
 
                     b.Navigation("Titular")
                         .IsRequired();
