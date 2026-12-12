@@ -120,9 +120,8 @@ jobs:
         env:
           ALVO: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
           TAG: ${{ github.sha }}
-          RECRIAR_ASSOCIADOS: ${{ inputs.recriar_associados }}
         run: |
-          ssh -i ~/.ssh/deploy "$ALVO" "QFC_API_TAG=$TAG RECRIAR_ASSOCIADOS=$RECRIAR_ASSOCIADOS bash -s" <<'REMOTE'
+          ssh -i ~/.ssh/deploy "$ALVO" "QFC_API_TAG=$TAG bash -s" <<'REMOTE'
           set -eu
           cd /opt/qfc
           export QFC_API_TAG
@@ -179,7 +178,7 @@ jobs:
           TAG: ${{ github.sha }}
           RECRIAR_ASSOCIADOS: ${{ inputs.recriar_associados }}
         run: |
-          ssh -i ~/.ssh/deploy "$ALVO" "QFC_API_TAG=$TAG bash -s" <<'REMOTE'
+          ssh -i ~/.ssh/deploy "$ALVO" "QFC_API_TAG=$TAG RECRIAR_ASSOCIADOS=$RECRIAR_ASSOCIADOS bash -s" <<'REMOTE'
           set -eu
           cd /opt/qfc
           export QFC_API_TAG
