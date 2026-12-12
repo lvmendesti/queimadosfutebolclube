@@ -62,6 +62,7 @@ jobs:
           RUBY
 
   imagem:
+    needs: lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -248,18 +249,3 @@ jobs:
           test "$status" = 422
           echo "POST vazio retornou HTTP $status"
           trap - ERR
-
-      - name: Remover registro de teste sem alterar sequência
-        env:
-          ALVO: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
-        run: |
-          ssh -i ~/.ssh/deploy "$ALVO" 'bash -s' <<'REMOTE'
-          set -e
-          cd /opt/qfc
-          docker compose -p qfc exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d qfc_socios' <<'SQL'
-          BEGIN;
-          DELETE FROM recadastramentos WHERE "Protocolo" = 'QFC-2026-5CAA820C';
-          COMMIT;
-          SELECT 'registro_teste_removido' AS resultado, 'QFC-2026-5CAA820C' AS protocolo;
-          SQL
-          REMOTE
