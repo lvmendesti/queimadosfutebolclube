@@ -7,6 +7,10 @@ using Qfc.Socio.Api;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+builder.Services.AddProblemDetails();
+
 builder.Services.AddHealthChecks();
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
@@ -19,6 +23,7 @@ builder.Services.AddDbContext<SociosDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Socios")
         ?? builder.Configuration["ConnectionStrings__Socios"]));
 builder.Services.AddScoped<RecadastramentoService>();
+builder.Services.AddHostedService<RecadastramentoEmailWorker>();
 builder.Services.AddSingleton<IFieldProtector>(_ => AesGcmFieldProtector.FromBase64(
     builder.Configuration["QFC_FIELD_ENCRYPTION_KEY"]
     ?? throw new InvalidOperationException("QFC_FIELD_ENCRYPTION_KEY não configurada."),
@@ -49,6 +54,18 @@ if (builder.Environment.IsDevelopment())
 }
 
 var app = builder.Build();
+
+app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
+{
+    context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+    context.Response.ContentType = "application/problem+json";
+    await Results.Problem(
+        statusCode: StatusCodes.Status500InternalServerError,
+        title: "Não foi possível concluir a operação.",
+        detail: "Ocorreu um erro interno. Tente novamente mais tarde.",
+        extensions: new Dictionary<string, object?> { ["traceId"] = context.TraceIdentifier })
+        .ExecuteAsync(context);
+}));
 
 app.UseForwardedHeaders();
 app.UseCors();

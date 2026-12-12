@@ -12,7 +12,7 @@ public static class RecadastramentoEndpoints
 
         group.MapPost("", (HttpContext httpContext, RecadastramentoRequest request, RecadastramentoService service, CancellationToken cancellationToken) =>
             CriarAsync(httpContext, request, service, privacyPolicyVersion, cancellationToken))
-            .Produces<RecadastramentoResponse>(202)
+            .Produces<RecadastramentoResponse>(StatusCodes.Status201Created)
             .ProducesValidationProblem(400)
             .ProducesValidationProblem(422)
             .Produces(429);
@@ -51,7 +51,7 @@ public static class RecadastramentoEndpoints
             privacyPolicyVersion, idempotencyKey);
 
         var criado = await service.CriarAsync(command, cancellationToken);
-        return Results.Accepted($"/v1/recadastramentos/{criado.Protocolo}", new RecadastramentoResponse(criado.Protocolo));
+        return Results.Created($"/v1/recadastramentos/{criado.Protocolo}", new RecadastramentoResponse(criado.Protocolo));
     }
 
     private static Dictionary<string, string[]> Validar(RecadastramentoRequest request)

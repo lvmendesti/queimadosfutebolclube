@@ -9,6 +9,8 @@ public sealed class SociosDbContext(DbContextOptions<SociosDbContext> options) :
     public DbSet<RecadastramentoEndereco> RecadastramentoEnderecos => Set<RecadastramentoEndereco>();
     public DbSet<RecadastramentoDependente> RecadastramentoDependentes => Set<RecadastramentoDependente>();
     public DbSet<RecadastramentoHistorico> RecadastramentoHistoricos => Set<RecadastramentoHistorico>();
+    public DbSet<RecadastramentoSequencia> RecadastramentoSequencias => Set<RecadastramentoSequencia>();
+    public DbSet<RecadastramentoEmail> RecadastramentoEmails => Set<RecadastramentoEmail>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -34,6 +36,33 @@ public sealed class SociosDbContext(DbContextOptions<SociosDbContext> options) :
             entity.HasOne(x => x.Endereco).WithOne(x => x.Recadastramento).HasForeignKey<RecadastramentoEndereco>(x => x.RecadastramentoId).OnDelete(DeleteBehavior.Cascade);
             entity.HasMany(x => x.Dependentes).WithOne(x => x.Recadastramento).HasForeignKey(x => x.RecadastramentoId).OnDelete(DeleteBehavior.Cascade);
             entity.HasMany(x => x.Historico).WithOne(x => x.Recadastramento).HasForeignKey(x => x.RecadastramentoId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<RecadastramentoSequencia>(entity =>
+        {
+            entity.ToTable("recadastramento_sequencias");
+            entity.HasKey(x => x.Ano);
+            entity.Property(x => x.Ano).HasColumnName("ano");
+            entity.Property(x => x.UltimoNumero).HasColumnName("ultimo_numero");
+        });
+
+        modelBuilder.Entity<RecadastramentoEmail>(entity =>
+        {
+            entity.ToTable("recadastramento_emails");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.RecadastramentoId).HasColumnName("recadastramento_id");
+            entity.Property(x => x.DestinatarioCriptografado).HasColumnName("destinatario_criptografado").HasMaxLength(512).IsRequired();
+            entity.Property(x => x.Assunto).HasColumnName("assunto").HasMaxLength(200).IsRequired();
+            entity.Property(x => x.ConteudoHtmlCriptografado).HasColumnName("conteudo_html_criptografado").IsRequired();
+            entity.Property(x => x.ConteudoTextoCriptografado).HasColumnName("conteudo_texto_criptografado").IsRequired();
+            entity.Property(x => x.Status).HasColumnName("status").HasMaxLength(20).IsRequired();
+            entity.Property(x => x.Tentativas).HasColumnName("tentativas");
+            entity.Property(x => x.CriadoEm).HasColumnName("criado_em");
+            entity.Property(x => x.EnviadoEm).HasColumnName("enviado_em");
+            entity.Property(x => x.UltimoErro).HasColumnName("ultimo_erro").HasMaxLength(500);
+            entity.HasOne(x => x.Recadastramento).WithMany().HasForeignKey(x => x.RecadastramentoId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(x => new { x.Status, x.CriadoEm });
         });
 
         modelBuilder.Entity<RecadastramentoTitular>(entity =>
