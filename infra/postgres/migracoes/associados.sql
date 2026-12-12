@@ -38,6 +38,12 @@ CREATE TABLE IF NOT EXISTS email_outbox (
     agendado_em timestamptz NOT NULL, enviado_em timestamptz, ultimo_erro varchar(1000), criado_em timestamptz NOT NULL
 );
 
+INSERT INTO tipos_titulo (id, codigo, nome, ativo, criado_em, atualizado_em)
+VALUES
+    ('4f2a8e2d-8c3f-4e2a-9b11-7a6d5c4e3f21', 'proprietario', 'Proprietário', true, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('7b6c5d4e-3f21-4a8e-b2c9-1d0e9f8a7b65', 'socio_contribuinte', 'Sócio Contribuinte', true, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+ON CONFLICT (codigo) DO NOTHING;
+
 GRANT USAGE ON SCHEMA public TO app_associados;
 GRANT SELECT, INSERT, UPDATE ON TABLE tipos_titulo, associados, associado_dependentes, associado_recadastramentos, idempotencias_associados, email_outbox TO app_associados;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO app_associados;
