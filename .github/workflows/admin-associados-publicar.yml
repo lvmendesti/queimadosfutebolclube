@@ -8,6 +8,11 @@ on:
         required: false
         default: false
         type: boolean
+      recriar_associados:
+        description: 'Parar associados-api e recriar qfc_associados antes da migration'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -171,8 +176,9 @@ jobs:
         env:
           ALVO: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
           TAG: ${{ github.sha }}
+          RECRIAR_ASSOCIADOS: ${{ inputs.recriar_associados }}
         run: |
-          ssh -i ~/.ssh/deploy "$ALVO" "QFC_API_TAG=$TAG bash -s" <<'REMOTE'
+          ssh -i ~/.ssh/deploy "$ALVO" "QFC_API_TAG=$TAG RECRIAR_ASSOCIADOS=$RECRIAR_ASSOCIADOS bash -s" <<'REMOTE'
           set -eu
           cd /opt/qfc
           export QFC_API_TAG
@@ -186,9 +192,20 @@ jobs:
           ADMIN_CONNECTION_PASSWORD=$(printf '%s\n' "$ADMIN_CONNECTION" | sed -n 's/.*[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]=\([^;]*\).*/\1/p')
           test -n "$ADMIN_CONNECTION_PASSWORD" || { echo 'Password não encontrado em QFC_ADMIN_CONNECTION' >&2; exit 1; }
           test "$ADMIN_DB_PASSWORD" = "$ADMIN_CONNECTION_PASSWORD" || { echo 'QFC_ADMIN_DB_PASSWORD não corresponde à senha de QFC_ADMIN_CONNECTION' >&2; exit 1; }
+          if [ "$RECRIAR_ASSOCIADOS" = true ]; then
+            docker compose -p qfc stop associados-api </dev/null || true
+            docker compose -p qfc exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -c "DROP DATABASE IF EXISTS qfc_associados WITH (FORCE)"' </dev/null
+          fi
           docker compose -p qfc exec -T -e QFC_ASSOCIADOS_DB_PASSWORD="$ASSOCIADOS_DB_PASSWORD" postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -v associados_password="$QFC_ASSOCIADOS_DB_PASSWORD" -f /migracoes/associados.sql' </dev/null
           docker compose -p qfc exec -T -e QFC_ADMIN_DB_PASSWORD="$ADMIN_DB_PASSWORD" postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -v admin_password="$QFC_ADMIN_DB_PASSWORD" -f /migracoes/admin.sql' </dev/null
-          PENDENTES=$(docker compose -p qfc exec -T postgres sh -c 'psql -At -U "$POSTGRES_USER" -d qfc_associados -c "select count(*) from email_outbox where status = '\''Pendente'\''"' </dev/null | tr -d '\\r')
+          if ! PENDENTES=$(docker compose -p qfc exec -T postgres sh -c 'psql -At -U "$POSTGRES_USER" -d qfc_associados -c "select count(*) from email_outbox where \"Status\" = '\''Pendente'\''"' </dev/null); then
+            echo 'Falha ao consultar mensagens pendentes do outbox qfc_associados; publicaÃ§Ã£o interrompida.' >&2
+            exit 1
+          fi
+          PENDENTES=$(printf '%s' "$PENDENTES" | tr -d '\r[:space:]')
+          case "$PENDENTES" in
+            ''|*[!0-9]*) echo 'Consulta do outbox retornou uma contagem invÃ¡lida; publicaÃ§Ã£o interrompida.' >&2; exit 1 ;;
+          esac
           printf 'mensagens_pendentes_qfc_associados=%s\n' "$PENDENTES"
           test "$PENDENTES" = 0 || { echo 'Há mensagens pendentes; publicação interrompida para não disparar e-mails.' >&2; exit 1; }
           docker compose -p qfc --profile apis pull associados-api admin-api </dev/null
