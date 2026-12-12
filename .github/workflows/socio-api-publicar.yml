@@ -12,6 +12,44 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar sintaxe Bash dos blocos run
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          ruby <<'RUBY'
+          require 'yaml'
+          require 'tmpdir'
+
+          workflow = YAML.safe_load(File.read('.github/workflows/socio-api-publicar.yml'), aliases: true)
+          scripts = []
+          visit = lambda do |node|
+            case node
+            when Hash
+              node.each do |key, value|
+                scripts << value if key.to_s == 'run' && value.is_a?(String)
+                visit.call(value)
+              end
+            when Array
+              node.each { |value| visit.call(value) }
+            end
+          end
+          visit.call(workflow)
+          abort 'Nenhum bloco run encontrado.' if scripts.empty?
+
+          Dir.mktmpdir('qfc-workflow-bash') do |dir|
+            scripts.each_with_index do |script, index|
+              path = File.join(dir, "run-#{index}.sh")
+              File.write(path, script)
+              abort "bash -n falhou em #{path}" unless system('bash', '-n', path)
+            end
+          end
+          puts "OK: #{scripts.length} blocos run validados com bash -n."
+          RUBY
+
   imagem:
     runs-on: ubuntu-latest
     steps:
@@ -162,7 +200,7 @@ jobs:
             QFC_API_TAG="$ROLLBACK_TAG" docker compose -p qfc --profile apis pull socio-api </dev/null
             QFC_API_TAG="$ROLLBACK_TAG" docker compose -p qfc --profile apis up -d --no-deps socio-api </dev/null
             echo "Rollback socio-api concluído para a tag registrada."
-            REMOTE
+          REMOTE
           }
           trap rollback ERR
           health_ok=false
