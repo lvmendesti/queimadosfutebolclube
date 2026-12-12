@@ -1,0 +1,209 @@
+name: Publicar admin e associados
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: admin-associados-publicar
+  cancel-in-progress: false
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar sintaxe Bash dos blocos run
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          ruby <<'RUBY'
+          require 'yaml'
+          require 'tmpdir'
+          workflow = YAML.safe_load(File.read('.github/workflows/admin-associados-publicar.yml'), aliases: true)
+          scripts = []
+          visit = lambda do |node|
+            case node
+            when Hash
+              node.each { |key, value| scripts << value if key.to_s == 'run' && value.is_a?(String); visit.call(value) }
+            when Array
+              node.each { |value| visit.call(value) }
+            end
+          end
+          visit.call(workflow)
+          abort 'Nenhum bloco run encontrado.' if scripts.empty?
+          Dir.mktmpdir('qfc-admin-associados-bash') do |dir|
+            scripts.each_with_index do |script, index|
+              path = File.join(dir, "run-#{index}.sh")
+              File.write(path, script)
+              abort "bash -n falhou em #{path}" unless system('bash', '-n', path)
+            end
+          end
+          puts "OK: #{scripts.length} blocos run validados com bash -n."
+          RUBY
+
+  imagens:
+    needs: lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - projeto: Qfc.Associados.Api
+            imagem: qfc-associados-api
+          - projeto: Qfc.Admin.Api
+            imagem: qfc-admin-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/setup-buildx-action@v3
+      - name: Publicar imagem
+        uses: docker/build-push-action@v6
+        with:
+          context: api
+          file: api/Dockerfile
+          build-args: PROJETO=${{ matrix.projeto }}
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/${{ matrix.imagem }}:${{ github.sha }}
+
+  publicar:
+    needs: imagens
+    runs-on: ubuntu-latest
+    environment:
+      name: producao
+    steps:
+      - name: Configurar SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Validar variáveis da produção
+        env:
+          ALVO: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+        run: |
+          ssh -i ~/.ssh/deploy "$ALVO" 'bash -s' <<'REMOTE'
+          set -eu
+          cd /opt/qfc
+          test -f .env
+          for nome in ASPNETCORE_ENVIRONMENT QFC_ADMIN_CONNECTION QFC_SOCIOS_CONNECTION QFC_AUDITORIA_CONNECTION QFC_ADMIN_DB_PASSWORD QFC_ASSOCIADOS_DB_PASSWORD QFC_ASSOCIADOS_CONNECTION QFC_ASSOCIADOS_API_URL QFC_FIELD_ENCRYPTION_KEY QFC_FIELD_HMAC_KEY QFC_SERVICE_CLIENT_ID QFC_SERVICE_CLIENT_SECRET QFC_SERVICE_AUTH_SIGNING_KEY QFC_EXTERNAL_MESSAGES_ENABLED QFC_SMTP_HOST QFC_SMTP_PORT QFC_SMTP_USER QFC_SMTP_PASSWORD QFC_SMTP_FROM QFC_ADMIN_ORIGIN; do
+            grep -Eq "^${nome}=.+" .env || { echo "Variável ausente: ${nome}" >&2; exit 1; }
+            echo "OK: ${nome} definida"
+          done
+          grep -Eq '^ASPNETCORE_ENVIRONMENT=Production([[:space:]]|$)' .env || { echo 'ASPNETCORE_ENVIRONMENT deve ser Production' >&2; exit 1; }
+          grep -Eq '^QFC_EXTERNAL_MESSAGES_ENABLED=true([[:space:]]|$)' .env || { echo 'QFC_EXTERNAL_MESSAGES_ENABLED deve ser true' >&2; exit 1; }
+          REMOTE
+
+      - name: Backup e rollback antes das migrations
+        env:
+          ALVO: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+          TAG: ${{ github.sha }}
+        run: |
+          ssh -i ~/.ssh/deploy "$ALVO" "QFC_API_TAG=$TAG bash -s" <<'REMOTE'
+          set -eu
+          cd /opt/qfc
+          export QFC_API_TAG
+          docker compose -p qfc ps postgres </dev/null
+          docker compose -p qfc exec -T postgres sh -c 'pg_isready -U "$POSTGRES_USER" -d postgres' </dev/null
+          mkdir -p /opt/qfc/backups
+          docker compose -p qfc exec -T postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d qfc_admin' </dev/null > "/opt/qfc/backups/qfc_admin_${QFC_API_TAG}.dump"
+          docker compose -p qfc exec -T postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d qfc_associados' </dev/null > "/opt/qfc/backups/qfc_associados_${QFC_API_TAG}.dump"
+          test -s "/opt/qfc/backups/qfc_admin_${QFC_API_TAG}.dump"
+          test -s "/opt/qfc/backups/qfc_associados_${QFC_API_TAG}.dump"
+          sha256sum "/opt/qfc/backups/qfc_admin_${QFC_API_TAG}.dump" "/opt/qfc/backups/qfc_associados_${QFC_API_TAG}.dump"
+          docker compose -p qfc ps --format '{{.Service}} {{.Image}} {{.State}}' </dev/null > "/opt/qfc/backups/rollback_${QFC_API_TAG}.txt"
+          REMOTE
+          scp -i ~/.ssh/deploy "$ALVO:/opt/qfc/backups/qfc_admin_${TAG}.dump" "$RUNNER_TEMP/"
+          scp -i ~/.ssh/deploy "$ALVO:/opt/qfc/backups/qfc_associados_${TAG}.dump" "$RUNNER_TEMP/"
+          scp -i ~/.ssh/deploy "$ALVO:/opt/qfc/backups/rollback_${TAG}.txt" "$RUNNER_TEMP/"
+
+      - name: Armazenar backups fora da VPS
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-admin-associados-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/qfc_admin_${{ github.sha }}.dump
+            ${{ runner.temp }}/qfc_associados_${{ github.sha }}.dump
+            ${{ runner.temp }}/rollback_${{ github.sha }}.txt
+          retention-days: 30
+
+      - name: Aplicar migrations e publicar APIs
+        env:
+          ALVO: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+          TAG: ${{ github.sha }}
+        run: |
+          ssh -i ~/.ssh/deploy "$ALVO" "QFC_API_TAG=$TAG bash -s" <<'REMOTE'
+          set -eu
+          cd /opt/qfc
+          export QFC_API_TAG
+          env_value() { grep -E "^${1}=" .env | tail -n 1 | cut -d= -f2-; }
+          ASSOCIADOS_DB_PASSWORD=$(env_value QFC_ASSOCIADOS_DB_PASSWORD)
+          ADMIN_DB_PASSWORD=$(env_value QFC_ADMIN_DB_PASSWORD)
+          ADMIN_CONNECTION=$(env_value QFC_ADMIN_CONNECTION)
+          test -n "$ASSOCIADOS_DB_PASSWORD" || { echo 'QFC_ASSOCIADOS_DB_PASSWORD vazio' >&2; exit 1; }
+          test -n "$ADMIN_DB_PASSWORD" || { echo 'QFC_ADMIN_DB_PASSWORD vazio' >&2; exit 1; }
+          test -n "$ADMIN_CONNECTION" || { echo 'QFC_ADMIN_CONNECTION vazio' >&2; exit 1; }
+          ADMIN_CONNECTION_PASSWORD=$(printf '%s\n' "$ADMIN_CONNECTION" | sed -n 's/.*[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]=\([^;]*\).*/\1/p')
+          test -n "$ADMIN_CONNECTION_PASSWORD" || { echo 'Password não encontrado em QFC_ADMIN_CONNECTION' >&2; exit 1; }
+          test "$ADMIN_DB_PASSWORD" = "$ADMIN_CONNECTION_PASSWORD" || { echo 'QFC_ADMIN_DB_PASSWORD não corresponde à senha de QFC_ADMIN_CONNECTION' >&2; exit 1; }
+          docker compose -p qfc exec -T -e QFC_ASSOCIADOS_DB_PASSWORD="$ASSOCIADOS_DB_PASSWORD" postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -v associados_password="$QFC_ASSOCIADOS_DB_PASSWORD" -f /migracoes/associados.sql' </dev/null
+          docker compose -p qfc exec -T -e QFC_ADMIN_DB_PASSWORD="$ADMIN_DB_PASSWORD" postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -v admin_password="$QFC_ADMIN_DB_PASSWORD" -f /migracoes/admin.sql' </dev/null
+          PENDENTES=$(docker compose -p qfc exec -T postgres sh -c 'psql -At -U "$POSTGRES_USER" -d qfc_associados -c "select count(*) from email_outbox where status = '\''Pendente'\''"' </dev/null | tr -d '\\r')
+          printf 'mensagens_pendentes_qfc_associados=%s\n' "$PENDENTES"
+          test "$PENDENTES" = 0 || { echo 'Há mensagens pendentes; publicação interrompida para não disparar e-mails.' >&2; exit 1; }
+          docker compose -p qfc --profile apis pull associados-api admin-api </dev/null
+          docker compose -p qfc --profile apis up -d --no-deps associados-api </dev/null
+          docker compose -p qfc --profile apis up -d --no-deps admin-api </dev/null
+          REMOTE
+
+      - name: Validar APIs públicas e internas
+        env:
+          ALVO: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+          TAG: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          rollback() {
+            echo 'Falha na validação; iniciando rollback de admin-api e associados-api.' >&2
+            ssh -i ~/.ssh/deploy "$ALVO" "TAG=$TAG bash -s" <<'REMOTE'
+            set -e
+            cd /opt/qfc
+            test -s "/opt/qfc/backups/rollback_${TAG}.txt"
+            ADMIN_IMAGE=$(awk '$1 == "admin-api" { print $2 }' "/opt/qfc/backups/rollback_${TAG}.txt")
+            ASSOCIADOS_IMAGE=$(awk '$1 == "associados-api" { print $2 }' "/opt/qfc/backups/rollback_${TAG}.txt")
+            ADMIN_TAG="${ADMIN_IMAGE##*:}"
+            ASSOCIADOS_TAG="${ASSOCIADOS_IMAGE##*:}"
+            test -n "$ADMIN_TAG" -a -n "$ASSOCIADOS_TAG"
+            QFC_API_TAG="$ASSOCIADOS_TAG" docker compose -p qfc --profile apis pull associados-api </dev/null
+            QFC_API_TAG="$ADMIN_TAG" docker compose -p qfc --profile apis pull admin-api </dev/null
+            QFC_API_TAG="$ASSOCIADOS_TAG" docker compose -p qfc --profile apis up -d --no-deps associados-api </dev/null
+            QFC_API_TAG="$ADMIN_TAG" docker compose -p qfc --profile apis up -d --no-deps admin-api </dev/null
+          REMOTE
+          }
+          trap rollback ERR
+          for tentativa in $(seq 1 12); do
+            status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' https://admin.queimadosfutebolclube.com.br/api/health || true)
+            [ "$status" = 200 ] && break
+            [ "$tentativa" = 12 ] && { echo 'admin-api não ficou saudável em 60s' >&2; exit 1; }
+            sleep 5
+          done
+          ssh -i ~/.ssh/deploy "$ALVO" 'bash -s' <<'REMOTE'
+          set -e
+          cd /opt/qfc
+          for tentativa in $(seq 1 12); do
+            docker run --rm --network qfc_default curlimages/curl:8.10.1 --fail --silent http://associados-api:8080/health >/dev/null && exit 0
+            [ "$tentativa" = 12 ] && exit 1
+            sleep 5
+          done
+          REMOTE
+          trap - ERR
