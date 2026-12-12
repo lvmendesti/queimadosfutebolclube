@@ -14,6 +14,7 @@ const etapas = ['Seus dados', 'Seu título', 'Endereço', 'Dependentes']
 const etapa = ref(0)
 const enviando = ref(false)
 const protocolo = ref('')
+const emailStatus = ref<string | null>(null)
 const erroGeral = ref('')
 const idempotencyKey = ref('')
 const erros = reactive<Record<string, string>>({})
@@ -179,7 +180,7 @@ async function enviar() {
       headers: { 'Idempotency-Key': idempotencyKey.value },
       body: payload
     })
-    if (r?.protocolo) { protocolo.value = r.protocolo; idempotencyKey.value = ''; topo() }
+    if (r?.protocolo) { protocolo.value = r.protocolo; emailStatus.value = r.emailStatus ?? null; idempotencyKey.value = ''; topo() }
     else erroGeral.value = 'Não foi possível enviar. Confira os dados e tente de novo.'
   } catch (e: any) {
     const status = e?.response?.status
@@ -227,7 +228,8 @@ const descErro = (campo: string) => (erros[campo] ? `${campo}-erro` : undefined)
           <h2>Cadastro recebido!</h2>
           <p>Obrigado, {{ primeiroNome }}. A secretaria do clube vai entrar em contato pelo telefone informado.</p>
           <p class="protocolo">Seu protocolo: <strong>{{ protocolo }}</strong></p>
-          <p v-if="form.email">Enviamos uma cópia para {{ form.email }}.</p>
+          <p v-if="emailStatus === 'Enviado' && form.email">Enviamos uma cópia para {{ form.email }}.</p>
+          <p v-else>Guarde seu protocolo para acompanhar o recadastramento.</p>
           <div class="sucesso-acoes">
             <button type="button" class="qfc-button qfc-button--dark" @click="copiarProtocolo">Copiar protocolo</button>
             <a class="qfc-button qfc-button--outline sucesso-whatsapp" :href="whatsappUrl" target="_blank" rel="noopener">Enviar para meu WhatsApp</a>

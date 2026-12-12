@@ -52,6 +52,39 @@ namespace Qfc.Socios.Migrations
                     table.PrimaryKey("PK_recadastramento_sequencias", x => x.ano);
                 });
 
+            migrationBuilder.Sql(@"
+DO $EF$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM recadastramentos
+        GROUP BY \"Protocolo\"
+        HAVING COUNT(*) > 1
+    ) THEN
+        RAISE EXCEPTION 'Não é possível ativar a sequência: há protocolos duplicados em recadastramentos.';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_indexes
+        WHERE schemaname = current_schema()
+          AND indexname = 'IX_recadastramentos_Protocolo'
+    ) THEN
+        CREATE UNIQUE INDEX \"IX_recadastramentos_Protocolo\" ON recadastramentos (\"Protocolo\");
+    END IF;
+END $EF$;
+
+INSERT INTO recadastramento_sequencias (ano, ultimo_numero)
+SELECT 2026,
+       GREATEST(
+           COALESCE(MAX(CASE
+               WHEN \"Protocolo\" ~ '^QFC-2026-[0-9]{6}$'
+               THEN substring(\"Protocolo\" FROM 10 FOR 6)::integer
+               ELSE 0
+           END), 0),
+           COUNT(*) FILTER (WHERE \"Protocolo\" LIKE 'QFC-2026-%')::integer
+       )
+FROM recadastramentos
+ON CONFLICT (ano) DO NOTHING;");
+
             migrationBuilder.CreateIndex(
                 name: "IX_recadastramento_emails_recadastramento_id",
                 table: "recadastramento_emails",

@@ -51,7 +51,9 @@ public static class RecadastramentoEndpoints
             privacyPolicyVersion, idempotencyKey);
 
         var criado = await service.CriarAsync(command, cancellationToken);
-        return Results.Created($"/v1/recadastramentos/{criado.Protocolo}", new RecadastramentoResponse(criado.Protocolo));
+        return Results.Created($"/v1/recadastramentos/{criado.Protocolo}", new RecadastramentoResponse(
+            criado.Protocolo,
+            string.IsNullOrWhiteSpace(titular.Email) ? null : "Pendente"));
     }
 
     private static Dictionary<string, string[]> Validar(RecadastramentoRequest request)
@@ -104,4 +106,4 @@ public sealed record TitularRequest(string Nome, DateOnly DataNascimento, string
 public sealed record TituloRequest(string Numero, bool NaoSeiNumero, string Categoria);
 public sealed record EnderecoRequest(string Cep, string Logradouro, string Numero, string? Complemento, string Bairro, string Cidade, string Uf);
 public sealed record DependenteRequest(string Nome, string Parentesco, DateOnly DataNascimento);
-public sealed record RecadastramentoResponse(string Protocolo);
+public sealed record RecadastramentoResponse(string Protocolo, string? EmailStatus);
