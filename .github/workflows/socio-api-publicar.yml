@@ -95,7 +95,7 @@ jobs:
           set -e
           cd /opt/qfc
           export QFC_API_TAG
-          docker compose -p qfc --profile apis up -d postgres
+          docker compose -p qfc ps postgres </dev/null
           for i in 1 2 3 4 5 6 7 8 9 10; do
             if docker compose -p qfc exec -T postgres sh -c 'pg_isready -U "$POSTGRES_USER" -d qfc_socios' </dev/null; then break; fi
             if [ "$i" = 10 ]; then echo 'PostgreSQL não ficou pronto' >&2; exit 1; fi
@@ -104,12 +104,12 @@ jobs:
           BACKUP_PATH="/opt/qfc/backups/qfc_socios_${QFC_API_TAG}.dump"
           ROLLBACK_PATH="/opt/qfc/backups/rollback_${QFC_API_TAG}.txt"
           mkdir -p /opt/qfc/backups
-          docker compose -p qfc exec -T postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d qfc_socios' > "$BACKUP_PATH"
+          docker compose -p qfc exec -T postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d qfc_socios' </dev/null > "$BACKUP_PATH"
           test -s "$BACKUP_PATH"
           sha256sum "$BACKUP_PATH"
           {
             printf 'commit_anterior_antes_da_publicacao=%s\n' "$QFC_API_TAG"
-            docker compose -p qfc ps --format '{{.Service}} {{.Image}} {{.State}}'
+            docker compose -p qfc ps --format '{{.Service}} {{.Image}} {{.State}}' </dev/null
           } > "$ROLLBACK_PATH"
           cat "$ROLLBACK_PATH"
           REMOTE
@@ -141,8 +141,8 @@ jobs:
           test "$MIGRATION_OK" = 1
           SEQUENCIA_2026=$(docker compose -p qfc exec -T postgres sh -c 'psql -At -U "$POSTGRES_USER" -d qfc_socios -c "select coalesce(ultimo_numero, 0) from recadastramento_sequencias where ano = 2026"' </dev/null | tr -d '\\r')
           printf 'migration=20261211225457_ProtocoloEmailRecadastramento\nsequencia_2026=%s\n' "${SEQUENCIA_2026:-0}"
-          docker compose -p qfc --profile apis pull socio-api
-          docker compose -p qfc --profile apis up -d socio-api
+          docker compose -p qfc --profile apis pull socio-api </dev/null
+          docker compose -p qfc --profile apis up -d --no-deps socio-api </dev/null
           REMOTE
 
       - name: Validar socio-api pública
