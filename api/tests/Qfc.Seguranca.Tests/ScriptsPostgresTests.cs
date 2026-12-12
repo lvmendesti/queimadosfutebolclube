@@ -49,9 +49,13 @@ public sealed class ScriptsPostgresTests : IAsyncLifetime
     private async Task CriarBancoAsync(string database, string role)
     {
         await using var connection = await OpenAsync("postgres", "postgres", "postgres");
-        await using var command = connection.CreateCommand();
-        command.CommandText = $"CREATE ROLE {role} LOGIN PASSWORD '{role}'; CREATE DATABASE {database};";
-        await command.ExecuteNonQueryAsync();
+        await using var roleCommand = connection.CreateCommand();
+        roleCommand.CommandText = $"CREATE ROLE {role} LOGIN PASSWORD '{role}';";
+        await roleCommand.ExecuteNonQueryAsync();
+
+        await using var databaseCommand = connection.CreateCommand();
+        databaseCommand.CommandText = $"CREATE DATABASE {database};";
+        await databaseCommand.ExecuteNonQueryAsync();
     }
 
     private async Task ExecutarScriptAsync(string nome, string database, params string[] variables)
