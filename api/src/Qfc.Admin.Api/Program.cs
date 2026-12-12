@@ -25,7 +25,10 @@ if (args.Length > 0 && args[0].Equals("criar-admin", StringComparison.OrdinalIgn
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<AdminDbContext>("admin")
+    .AddDbContextCheck<SociosDbContext>("socios")
+    .AddDbContextCheck<AuditoriaDbContext>("auditoria");
 var localProd = builder.Environment.IsEnvironment("LocalProd");
 var keysPath = builder.Configuration["QFC_DATA_PROTECTION_KEYS_PATH"] ?? (localProd ? Path.Combine(AppContext.BaseDirectory, "keys") : "/keys");
 Directory.CreateDirectory(keysPath);

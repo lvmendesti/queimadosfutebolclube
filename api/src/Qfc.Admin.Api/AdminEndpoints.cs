@@ -17,9 +17,40 @@ public static class AdminEndpoints
         var group = endpoints.MapGroup("/api/recadastramentos").RequireAuthorization();
         group.MapGet("", ListarAsync).RequireAuthorization("ListaRecadastramentos");
         group.MapGet("/{id:guid}", DetalharAsync).RequireAuthorization("Secretaria");
+        group.MapGet("/{id:guid}/historico", HistoricoAsync).RequireAuthorization("Secretaria");
         group.MapMethods("/{id:guid}", ["PATCH"], EditarAsync).RequireAuthorization("Secretaria");
         group.MapMethods("/{id:guid}/status", ["PATCH"], AlterarStatusAsync).RequireAuthorization("Secretaria");
         group.MapGet("/exportar.csv", ExportarAsync).RequireAuthorization("Administrador");
+    }
+
+    private static async Task<IResult> HistoricoAsync(Guid id, SociosDbContext db, AdminDbContext admin, CancellationToken ct)
+    {
+        var existe = await db.Recadastramentos.AsNoTracking().AnyAsync(x => x.Id == id, ct);
+        if (!existe) return Results.NotFound();
+
+        var registros = await db.RecadastramentoHistoricos.AsNoTracking()
+            .Where(x => x.RecadastramentoId == id)
+            .OrderByDescending(x => x.AlteradoEm)
+            .ToListAsync(ct);
+        var ids = registros.Select(x => x.AlteradoPor).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToArray();
+        var usuarios = await admin.Usuarios.AsNoTracking()
+            .Where(x => ids.Contains(x.Id.ToString()))
+            .ToDictionaryAsync(x => x.Id.ToString(), x => x.Nome, ct);
+
+        return Results.Ok(registros.Select(x => new
+        {
+            x.Id,
+            x.Tipo,
+            x.CamposAlterados,
+            statusAnterior = x.StatusAnterior.HasValue ? x.StatusAnterior.Value.ToString() : null,
+            statusNovo = x.StatusNovo.ToString(),
+            x.Observacao,
+            usuario = x.AlteradoPor is not null && usuarios.TryGetValue(x.AlteradoPor, out var nome)
+                ? nome
+                : x.AlteradoPor == "sistema" ? "Sistema" : "Usuário não identificado",
+            usuarioId = x.AlteradoPor,
+            x.AlteradoEm
+        }));
     }
 
     private static async Task<IResult> ListarAsync(SociosDbContext db, IFieldProtector protector, [AsParameters] RecadastramentoFiltro filtro, ClaimsPrincipal user, CancellationToken ct)

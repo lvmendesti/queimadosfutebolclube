@@ -13,7 +13,8 @@ builder.Services.AddDbContext<AssociadosDbContext>(o => o.UseNpgsql(connection))
 builder.Services.AddSingleton<IFieldProtector>(_ => AesGcmFieldProtector.FromBase64(builder.Configuration["QFC_FIELD_ENCRYPTION_KEY"] ?? throw new InvalidOperationException("Chave AES não configurada."), builder.Configuration["QFC_FIELD_HMAC_KEY"] ?? throw new InvalidOperationException("Chave HMAC não configurada.")));
 builder.Services.AddScoped<AssociadoService>();
 builder.Services.AddHostedService<EmailOutboxWorker>();
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<AssociadosDbContext>("associados");
 var app = builder.Build();
 app.MapHealthChecks("/health").AllowAnonymous();
 app.MapPost("/internal/auth/token", (TokenRequest request, IConfiguration config) =>
