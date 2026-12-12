@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import AppLayout from '../components/AppLayout.vue'
 import { http } from '../api/http'
 import { useAuthStore } from '../stores/auth'

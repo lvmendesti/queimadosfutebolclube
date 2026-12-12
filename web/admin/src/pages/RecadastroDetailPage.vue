@@ -7,6 +7,7 @@ import { somenteLeitura } from '../config'
 
 const route = useRoute(); const router = useRouter()
 const item = ref<any>(); const carregando = ref(true); const erro = ref(''); const erroAprovacao = ref('')
+const avisoTipos = ref(''); const avisoHistorico = ref('')
 const cpfRevelado = ref(false); const salvando = ref(false); const aprovando = ref(false)
 const tiposTitulo = ref<any[]>([]); const tipoTituloId = ref(''); const numeroTituloAprovacao = ref('')
 const novoStatus = ref(''); const observacao = ref('')
@@ -27,7 +28,21 @@ function formatarTelefone(value?: string) { const d = apenasDigitos(value).repla
 function formatarCep(value?: string) { const d = apenasDigitos(value); return d.length === 8 ? `${d.slice(0, 5)}-${d.slice(5)}` : value || 'Não informado' }
 function copiar(value?: string) { if (value) navigator.clipboard?.writeText(value) }
 function preencherForm() { const t = item.value.titular; const e = item.value.endereco; Object.assign(form, { nome: t.nome ?? '', cpf: t.cpf ?? '', email: t.email ?? '', telefone: t.telefone ?? '', numeroTitulo: t.titulo ?? '', categoriaTitulo: t.categoriaTitulo ?? '', cep: e.cep ?? '', logradouro: e.logradouro ?? '', numero: e.numero ?? '', complemento: e.complemento ?? '', bairro: e.bairro ?? '', cidade: e.cidade ?? '', uf: e.uf ?? '', observacaoInterna: item.value.observacaoInterna ?? '' }) }
-async function carregar() { carregando.value = true; erro.value = ''; try { const [dados, tipos] = await Promise.all([http<any>(`/api/recadastramentos/${route.params.id}`), http<any[]>('/api/tipos-titulo')]); item.value = dados; tiposTitulo.value = tipos; novoStatus.value = dados.status; tipoTituloId.value = dados.aprovacaoTipoTituloId ?? ''; numeroTituloAprovacao.value = dados.aprovacaoNumeroTitulo ?? dados.titular?.titulo ?? ''; preencherForm() } catch (e) { erro.value = e instanceof Error ? e.message : 'Não foi possível carregar o recadastramento.' } finally { carregando.value = false } }
+async function carregar() {
+  carregando.value = true; erro.value = ''; avisoTipos.value = ''; avisoHistorico.value = ''
+  try {
+    const dados = await http<any>(`/api/recadastramentos/${route.params.id}`)
+    item.value = dados; novoStatus.value = dados.status; tipoTituloId.value = dados.aprovacaoTipoTituloId ?? ''; numeroTituloAprovacao.value = dados.aprovacaoNumeroTitulo ?? dados.titular?.titulo ?? ''; preencherForm()
+    const [tipos, historico] = await Promise.allSettled([
+      http<any[]>('/api/tipos-titulo'),
+      http<any[]>(`/api/recadastramentos/${route.params.id}/historico`)
+    ])
+    if (tipos.status === 'fulfilled') tiposTitulo.value = tipos.value
+    else { tiposTitulo.value = []; avisoTipos.value = 'Não foi possível carregar os tipos de título. Os dados do recadastramento continuam disponíveis.' }
+    if (historico.status === 'fulfilled') item.value.historico = historico.value
+    else avisoHistorico.value = 'Não foi possível carregar o histórico agora. Tente novamente mais tarde.'
+  } catch (e) { erro.value = e instanceof Error ? e.message : 'Não foi possível carregar o recadastramento.' } finally { carregando.value = false }
+}
 async function aprovar() { erroAprovacao.value = ''; if (!tipoTituloId.value || !numeroTituloAprovacao.value.trim()) { erroAprovacao.value = 'Escolha o tipo e informe o número do título.'; return } if (!window.confirm('Confirmar aprovação e criação/renovação do associado?')) return; aprovando.value = true; try { await http(`/api/recadastramentos/${route.params.id}/aprovar`, { method: 'POST', body: JSON.stringify({ tipoTituloId: tipoTituloId.value, numeroTitulo: numeroTituloAprovacao.value.trim() }) }); await carregar() } catch (e) { erroAprovacao.value = e instanceof Error ? e.message : 'Não foi possível aprovar.' } finally { aprovando.value = false } }
 async function salvarStatus() { if ((novoStatus.value === 'SolicitarCorrecao' || novoStatus.value === 'Rejeitado') && !observacao.value.trim()) { erro.value = 'Informe o motivo.'; return } if (!window.confirm('Confirmar alteração de status?')) return; await http(`/api/recadastramentos/${route.params.id}/status`, { method: 'PATCH', body: JSON.stringify({ status: novoStatus.value, observacao: observacao.value || null }) }); observacao.value = ''; await carregar() }
 async function salvarDados() { if (!form.nome.trim() || !form.telefone.trim()) { erro.value = 'Nome e telefone são obrigatórios.'; return } if (!window.confirm('Salvar os dados e registrar no histórico?')) return; salvando.value = true; try { await http(`/api/recadastramentos/${route.params.id}`, { method: 'PATCH', body: JSON.stringify(form) }); await carregar() } catch (e) { erro.value = e instanceof Error ? e.message : 'Não foi possível salvar.' } finally { salvando.value = false } }
@@ -42,6 +57,8 @@ onMounted(carregar)
     <p v-else-if="erro" class="error-banner">{{ erro }} <button @click="carregar">Tentar novamente</button></p>
     <template v-else>
       <div v-if="item.incompleto?.campos?.length" class="warning-banner"><strong>Cadastro incompleto</strong><span>Campos ausentes: {{ item.incompleto.campos.join(', ') }}.</span></div>
+      <div v-if="avisoTipos" class="warning-banner">{{ avisoTipos }}</div>
+      <div v-if="avisoHistorico" class="warning-banner">{{ avisoHistorico }}</div>
       <div v-if="item.aprovacaoEmAndamento" class="warning-banner"><strong>Aprovação em andamento</strong><span>A edição está bloqueada até a resposta da API de associados.</span></div>
       <div class="page-heading"><div><small class="eyebrow">Detalhes do recadastramento</small><h2>{{ item.protocolo }} <button class="icon-button" @click="copiar(item.protocolo)">Copiar</button></h2><p class="muted">Recebido em {{ new Date(item.recebidoEm).toLocaleString('pt-BR') }}</p></div><span class="badge" :class="'status-' + item.status">{{ rotuloStatus(item.status) }}</span></div>
       <div class="detail-grid">
