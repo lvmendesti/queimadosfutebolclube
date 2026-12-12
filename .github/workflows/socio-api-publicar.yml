@@ -146,13 +146,41 @@ jobs:
           REMOTE
 
       - name: Validar socio-api pública
+        env:
+          ALVO: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+          TAG: ${{ github.sha }}
         run: |
-          curl --fail --silent --show-error https://api.queimadosfutebolclube.com.br/health
+          set -Eeuo pipefail
+          rollback() {
+            echo 'Falha na validação; iniciando rollback da socio-api.' >&2
+            ssh -i ~/.ssh/deploy "$ALVO" "TAG=$TAG bash -s" <<'REMOTE'
+            set -e
+            cd /opt/qfc
+            ROLLBACK_IMAGE=$(awk '$1 == "socio-api" { print $2 }' "/opt/qfc/backups/rollback_${TAG}.txt")
+            ROLLBACK_TAG="${ROLLBACK_IMAGE##*:}"
+            test -n "$ROLLBACK_TAG"
+            QFC_API_TAG="$ROLLBACK_TAG" docker compose -p qfc --profile apis pull socio-api </dev/null
+            QFC_API_TAG="$ROLLBACK_TAG" docker compose -p qfc --profile apis up -d --no-deps socio-api </dev/null
+            echo "Rollback socio-api concluído para a tag registrada."
+            REMOTE
+          }
+          trap rollback ERR
+          health_ok=false
+          for tentativa in $(seq 1 12); do
+            status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' https://api.queimadosfutebolclube.com.br/health || true)
+            if [ "$status" = 200 ]; then
+              health_ok=true
+              break
+            fi
+            sleep 5
+          done
+          test "$health_ok" = true
           status=$(curl --silent --show-error --output /tmp/recadastro-erro.json --write-out '%{http_code}' \
             -X POST https://api.queimadosfutebolclube.com.br/v1/recadastramentos \
             -H 'content-type: application/json' -d '{}')
           test "$status" = 422
           echo "POST vazio retornou HTTP $status"
+          trap - ERR
 
       - name: Remover registro de teste sem alterar sequência
         env:
@@ -163,8 +191,8 @@ jobs:
           cd /opt/qfc
           docker compose -p qfc exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d qfc_socios' <<'SQL'
           BEGIN;
-          DELETE FROM recadastramentos WHERE "Protocolo" = 'QFC-2026-0EC06176';
+          DELETE FROM recadastramentos WHERE "Protocolo" = 'QFC-2026-5CAA820C';
           COMMIT;
-          SELECT 'registro_teste_removido' AS resultado, 'QFC-2026-0EC06176' AS protocolo;
+          SELECT 'registro_teste_removido' AS resultado, 'QFC-2026-5CAA820C' AS protocolo;
           SQL
           REMOTE

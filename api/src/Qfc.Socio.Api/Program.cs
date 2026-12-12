@@ -11,20 +11,13 @@ var builder = WebApplication.CreateBuilder(args);
 var sociosConnection = builder.Configuration.GetConnectionString("Socios")
     ?? builder.Configuration["ConnectionStrings__Socios"];
 ValidarConfiguracao(builder, sociosConnection);
-if (builder.Environment.IsProduction())
-{
-    var producaoConnection = new NpgsqlConnectionStringBuilder(sociosConnection)
-    {
-        SslMode = SslMode.Require
-    };
-    sociosConnection = producaoConnection.ConnectionString;
-}
 
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 builder.Services.AddProblemDetails();
 
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<SociosDbContext>();
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
@@ -103,8 +96,7 @@ static void ValidarConfiguracao(WebApplicationBuilder builder, string? sociosCon
 
     try
     {
-        var parsed = new NpgsqlConnectionStringBuilder(sociosConnection);
-        parsed.SslMode = SslMode.Require;
+        _ = new NpgsqlConnectionStringBuilder(sociosConnection);
     }
     catch (Exception ex)
     {
