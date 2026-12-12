@@ -1,11 +1,24 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.HttpOverrides;
 using System.Threading.RateLimiting;
+using Npgsql;
 using Qfc.Compartilhado;
 using Qfc.Socios;
 using Qfc.Socio.Api;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var sociosConnection = builder.Configuration.GetConnectionString("Socios")
+    ?? builder.Configuration["ConnectionStrings__Socios"];
+ValidarConfiguracao(builder, sociosConnection);
+if (builder.Environment.IsProduction())
+{
+    var producaoConnection = new NpgsqlConnectionStringBuilder(sociosConnection)
+    {
+        SslMode = SslMode.Require
+    };
+    sociosConnection = producaoConnection.ConnectionString;
+}
 
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
@@ -20,8 +33,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse("172.30.0.0/24"));
 });
 builder.Services.AddDbContext<SociosDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("Socios")
-        ?? builder.Configuration["ConnectionStrings__Socios"]));
+    options.UseNpgsql(sociosConnection));
 builder.Services.AddScoped<RecadastramentoService>();
 builder.Services.AddHostedService<RecadastramentoEmailWorker>();
 builder.Services.AddSingleton<IFieldProtector>(_ => AesGcmFieldProtector.FromBase64(
@@ -82,3 +94,42 @@ app.MapRecadastramentoEndpoints(
     ?? throw new InvalidOperationException("QFC_PRIVACY_POLICY_VERSION não configurada."));
 
 app.Run();
+
+static void ValidarConfiguracao(WebApplicationBuilder builder, string? sociosConnection)
+{
+    if (string.IsNullOrWhiteSpace(sociosConnection))
+        throw new InvalidOperationException("ConnectionStrings__Socios/QFC_SOCIOS_CONNECTION é obrigatória.");
+    if (!builder.Environment.IsProduction()) return;
+
+    try
+    {
+        var parsed = new NpgsqlConnectionStringBuilder(sociosConnection);
+        parsed.SslMode = SslMode.Require;
+    }
+    catch (Exception ex)
+    {
+        throw new InvalidOperationException("A connection string de produção do qfc_socios é inválida.", ex);
+    }
+
+    Exigir(builder.Configuration, "QFC_FIELD_ENCRYPTION_KEY");
+    Exigir(builder.Configuration, "QFC_FIELD_HMAC_KEY");
+    Exigir(builder.Configuration, "QFC_PRIVACY_POLICY_VERSION");
+    var cors = Exigir(builder.Configuration, "QFC_CORS_ALLOWED_ORIGIN");
+    if (!string.Equals(cors, "https://queimadosfutebolclube.com.br", StringComparison.OrdinalIgnoreCase))
+        throw new InvalidOperationException("QFC_CORS_ALLOWED_ORIGIN deve ser https://queimadosfutebolclube.com.br em produção.");
+    if (!builder.Configuration.GetValue("QFC_EXTERNAL_MESSAGES_ENABLED", false))
+        throw new InvalidOperationException("QFC_EXTERNAL_MESSAGES_ENABLED deve ser true em produção.");
+    if (!string.Equals(Exigir(builder.Configuration, "QFC_EMAIL_MODE"), "smtp", StringComparison.OrdinalIgnoreCase))
+        throw new InvalidOperationException("QFC_EMAIL_MODE deve ser smtp em produção.");
+    Exigir(builder.Configuration, "QFC_SMTP_HOST");
+    Exigir(builder.Configuration, "QFC_SMTP_USER");
+    Exigir(builder.Configuration, "QFC_SMTP_PASSWORD");
+    Exigir(builder.Configuration, "QFC_SMTP_FROM");
+    if (!int.TryParse(builder.Configuration["QFC_SMTP_PORT"], out var port) || port is < 1 or > 65535)
+        throw new InvalidOperationException("QFC_SMTP_PORT deve ser uma porta válida em produção.");
+}
+
+static string Exigir(IConfiguration configuration, string name) =>
+    !string.IsNullOrWhiteSpace(configuration[name])
+        ? configuration[name]!
+        : throw new InvalidOperationException($"{name} é obrigatória em produção.");

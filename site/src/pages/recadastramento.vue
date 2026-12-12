@@ -172,7 +172,7 @@ async function enviar() {
   }
   try {
     const config = useRuntimeConfig()
-    const endpoint = import.meta.dev ? 'http://localhost:5143/v1/recadastramentos' : 'https://api.queimadosfutebolclube.com.br/v1/recadastramentos'
+    const endpoint = `${config.public.socioApiBaseUrl || (import.meta.dev ? 'http://localhost:5143' : 'https://api.queimadosfutebolclube.com.br')}/v1/recadastramentos`
     if (!idempotencyKey.value) idempotencyKey.value = crypto.randomUUID()
     const r: any = await $fetch(endpoint, {
       method: 'POST',
