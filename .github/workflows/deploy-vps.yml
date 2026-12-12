@@ -1,18 +1,6 @@
 name: Publicar site e painel admin na VPS
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'site/**'
-      - 'content/**'
-      - 'packages/**'
-      - 'web/admin/**'
-      - 'infra/vps/**'
-      - 'infra/postgres/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/deploy-vps.yml'
   workflow_dispatch:
 
 permissions:
