@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-workflows:
+    name: Lint dos workflows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validar sintaxe Bash dos blocos run
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          ruby <<'RUBY'
+          require 'yaml'
+          require 'tmpdir'
+
+          scripts = []
+          Dir['.github/workflows/*.{yml,yaml}'].sort.each do |file|
+            workflow = YAML.safe_load(File.read(file), aliases: true)
+            visit = lambda do |node|
+              case node
+              when Hash
+                node.each do |key, value|
+                  scripts << [file, value] if key.to_s == 'run' && value.is_a?(String)
+                  visit.call(value)
+                end
+              when Array
+                node.each { |value| visit.call(value) }
+              end
+            end
+            visit.call(workflow)
+          end
+
+          abort 'Nenhum bloco run encontrado.' if scripts.empty?
+          Dir.mktmpdir('qfc-ci-bash') do |dir|
+            scripts.each_with_index do |(file, script), index|
+              path = File.join(dir, "run-#{index}.sh")
+              File.write(path, script)
+              abort "bash -n falhou em #{file}" unless system('bash', '-n', path)
+            end
+          end
+          puts "OK: #{scripts.length} blocos run validados com bash -n."
+          RUBY
+
+  dotnet:
+    name: Build e testes .NET
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restaurar, compilar e testar
+        working-directory: api
+        run: |
+          dotnet restore Qfc.sln -p:TreatWarningsAsErrors=false
+          dotnet build Qfc.sln -c Release --no-restore -p:TreatWarningsAsErrors=false
+          dotnet test Qfc.sln -c Release --no-build
+
+  frontend:
+    name: Build e testes do frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar dependências
+        run: npm ci
+      - name: Validar e gerar site
+        env:
+          NUXT_APP_BASE_URL: /
+        run: |
+          npm run check --workspace @qfc/site
+          npm run generate --workspace @qfc/site
+      - name: Compilar e testar painel admin
+        run: |
+          npm run build --workspace @qfc/web-admin
+          npm run test --workspace @qfc/web-admin
