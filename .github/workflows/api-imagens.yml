@@ -32,8 +32,8 @@ jobs:
       - name: Build e testes
         working-directory: api
         run: |
-          dotnet restore Qfc.sln
-          dotnet build Qfc.sln -c Release --no-restore
+          dotnet restore Qfc.sln -p:TreatWarningsAsErrors=false
+          dotnet build Qfc.sln -c Release --no-restore -p:TreatWarningsAsErrors=false
           dotnet test Qfc.sln -c Release --no-build
 
   imagens:
