@@ -2,7 +2,10 @@ name: APIs - testes e imagens
 
 on:
   push:
-    branches: [main]
+    paths:
+      - 'api/**'
+      - '.github/workflows/api-imagens.yml'
+  pull_request:
     paths:
       - 'api/**'
       - '.github/workflows/api-imagens.yml'
@@ -37,6 +40,7 @@ jobs:
           dotnet test Qfc.sln -c Release --no-build
 
   imagens:
+    if: github.event_name == 'workflow_dispatch'
     needs: testes
     runs-on: ubuntu-latest
     strategy:
