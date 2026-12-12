@@ -39,10 +39,10 @@ public sealed class ScriptsPostgresTests : IAsyncLifetime
         await using (var admin = CriarContext<AdminDbContext>("qfc_admin", "app_admin", "admin"))
             Assert.Empty(await admin.Usuarios.ToListAsync());
 
-        await using (var socios = CriarContext<SociosDbContext>("qfc_socios", "app_socios", "socios"))
+        await using (var socios = CriarContext<SociosDbContext>("qfc_socios", "app_socios", "app_socios"))
             Assert.Empty(await socios.Recadastramentos.ToListAsync());
 
-        await using (var auditoria = CriarContext<AuditoriaDbContext>("qfc_auditoria", "app_auditoria", "auditoria"))
+        await using (var auditoria = CriarContext<AuditoriaDbContext>("qfc_auditoria", "app_auditoria", "app_auditoria"))
             Assert.Empty(await auditoria.Eventos.ToListAsync());
     }
 
