@@ -8,7 +8,7 @@ WORKDIR /src
 COPY . .
 RUN test -n "$PROJETO" \
  && dotnet restore "src/${PROJETO}/${PROJETO}.csproj" -p:TreatWarningsAsErrors=false \
- && dotnet publish "src/${PROJETO}/${PROJETO}.csproj" -c Release -o /app --no-restore /p:UseAppHost=false
+ && dotnet publish "src/${PROJETO}/${PROJETO}.csproj" -c Release -o /app --no-restore /p:UseAppHost=false /p:TreatWarningsAsErrors=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:${DOTNET_VERSION} AS final
 RUN apt-get update \
