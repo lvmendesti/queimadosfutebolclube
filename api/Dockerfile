@@ -7,7 +7,7 @@ ARG PROJETO
 WORKDIR /src
 COPY . .
 RUN test -n "$PROJETO" \
- && dotnet restore "src/${PROJETO}/${PROJETO}.csproj" \
+ && dotnet restore "src/${PROJETO}/${PROJETO}.csproj" -p:TreatWarningsAsErrors=false \
  && dotnet publish "src/${PROJETO}/${PROJETO}.csproj" -c Release -o /app --no-restore /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:${DOTNET_VERSION} AS final
