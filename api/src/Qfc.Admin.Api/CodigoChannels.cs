@@ -13,12 +13,17 @@ public interface ICanalCodigo
     Task EnviarAsync(string destino, string codigo, CancellationToken cancellationToken);
 }
 
-public sealed class CanalEmail(IConfiguration configuration) : ICanalCodigo
+public sealed class CanalEmail(IConfiguration configuration, ILogger<CanalEmail> logger) : ICanalCodigo
 {
     public CanalCodigo Tipo => CanalCodigo.Email;
 
     public async Task EnviarAsync(string destino, string codigo, CancellationToken cancellationToken)
     {
+        if (!bool.TryParse(configuration["QFC_EXTERNAL_MESSAGES_ENABLED"], out var enabled) || !enabled)
+        {
+            CodigoChannelLog.ExternalDisabled(logger);
+            return;
+        }
         var mensagem = new MimeMessage();
         mensagem.From.Add(MailboxAddress.Parse(configuration["QFC_SMTP_FROM"] ?? "Queimados FC <nao-responda@queimadosfutebolclube.com.br>"));
         mensagem.To.Add(MailboxAddress.Parse(destino));
@@ -32,13 +37,16 @@ public sealed class CanalEmail(IConfiguration configuration) : ICanalCodigo
     }
 }
 
-public sealed class CanalWhatsApp(IConfiguration configuration) : ICanalCodigo
+public sealed class CanalWhatsApp(IConfiguration configuration, ILogger<CanalWhatsApp> logger) : ICanalCodigo
 {
     public CanalCodigo Tipo => CanalCodigo.WhatsApp;
     public Task EnviarAsync(string destino, string codigo, CancellationToken cancellationToken)
     {
         if (!bool.TryParse(configuration["QFC_WHATSAPP_ENABLED"], out var enabled) || !enabled)
-            throw new InvalidOperationException("Canal WhatsApp desabilitado.");
+        {
+            CodigoChannelLog.WhatsAppDisabled(logger);
+            return Task.CompletedTask;
+        }
         throw new NotSupportedException("Canal WhatsApp aguardando configuração da Meta Cloud API.");
     }
 }
@@ -66,4 +74,13 @@ public static class CodigoRateLimiter
     }
 
     public static bool UltimoCodigoPermite(DateTimeOffset? criadoEm, DateTimeOffset agora) => criadoEm is null || agora - criadoEm.Value >= TimeSpan.FromSeconds(60);
+}
+
+internal static partial class CodigoChannelLog
+{
+    [LoggerMessage(Level = LogLevel.Information, Message = "Envio externo de código desabilitado no ambiente local.")]
+    public static partial void ExternalDisabled(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Canal WhatsApp desabilitado.")]
+    public static partial void WhatsAppDisabled(ILogger logger);
 }

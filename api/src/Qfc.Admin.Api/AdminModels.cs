@@ -18,6 +18,7 @@ public sealed class UsuarioAdmin
     public int TentativasFalhas { get; set; }
     public DateTimeOffset? BloqueadoAte { get; set; }
     public DateTimeOffset CriadoEm { get; set; }
+    public DateTimeOffset? UltimoAcessoEm { get; set; }
     public List<CodigoLogin> CodigosLogin { get; set; } = [];
 }
 
@@ -56,6 +57,7 @@ public sealed class AdminDbContext(DbContextOptions<AdminDbContext> options) : D
             entity.Property(x => x.TentativasFalhas).HasColumnName("tentativas_falhas");
             entity.Property(x => x.BloqueadoAte).HasColumnName("bloqueado_ate");
             entity.Property(x => x.CriadoEm).HasColumnName("criado_em");
+            entity.Property(x => x.UltimoAcessoEm).HasColumnName("ultimo_acesso_em");
             entity.HasIndex(x => x.Email).IsUnique();
         });
         modelBuilder.Entity<CodigoLogin>(entity =>
@@ -79,9 +81,10 @@ public sealed class AdminDbContext(DbContextOptions<AdminDbContext> options) : D
 public sealed record LoginRequest(string Email, string Senha);
 public sealed record VerificarCodigoRequest(string Codigo);
 public sealed record TrocarSenhaRequest(string SenhaAtual, string NovaSenha);
-public sealed record LoginResponse(bool CodigoEnviado, bool DeveTrocarSenha, string Canal);
+public sealed record LoginResponse(bool CodigoEnviado, bool DeveTrocarSenha, string Canal, bool RequerCodigo = true, UsuarioSessao? Sessao = null, string? CsrfToken = null);
 public sealed record UsuarioSessao(Guid Id, string Nome, PerfilAdmin Perfil, bool DeveTrocarSenha);
 public sealed record RecadastramentoFiltro(string? Status, DateTimeOffset? De, DateTimeOffset? Ate, string? Busca, int Pagina = 1, int Tamanho = 20);
 public sealed record AlterarStatusRequest(string Status, string? Observacao);
+public sealed record EditarRecadastramentoRequest(string? Nome, string? Cpf, string? Email, string? Telefone, string? NumeroTitulo, string? CategoriaTitulo, string? Cep, string? Logradouro, string? Numero, string? Complemento, string? Bairro, string? Cidade, string? Uf, string? ObservacaoInterna);
 public sealed record CriarUsuarioRequest(string Nome, string Email, string? Telefone, string Perfil);
 public sealed record AlterarPerfilRequest(string Perfil);

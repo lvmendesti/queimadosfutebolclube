@@ -47,6 +47,10 @@ const ufs = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','P
 
 /* ---------- máscaras ---------- */
 const soDigitos = (v: string) => v.replace(/\D/g, '')
+function formatarData(v: string) {
+  const partes = v.split('-')
+  return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : v || '—'
+}
 function mascaraCpf(v: string) {
   const d = soDigitos(v).slice(0, 11)
   return d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2')
@@ -78,6 +82,7 @@ watch(() => form.cep, async v => {
       form.cidade = r.localidade || form.cidade
       form.uf = r.uf || form.uf
       delete erros.cep
+      nextTick(() => document.getElementById('numero')?.focus())
     }
   } catch { /* sem internet: usuário digita */ }
   finally { buscandoCep.value = false }
@@ -167,7 +172,7 @@ async function enviar() {
   }
   try {
     const config = useRuntimeConfig()
-    const endpoint = import.meta.dev ? 'http://localhost:5143/v1/recadastramentos' : 'https://api.queimadosfutebolclube.com.br/v1/recadastramentos'
+    const endpoint = `${config.public.socioApiBaseUrl || (import.meta.dev ? 'http://localhost:5143' : 'https://api.queimadosfutebolclube.com.br')}/v1/recadastramentos`
     if (!idempotencyKey.value) idempotencyKey.value = crypto.randomUUID()
     const r: any = await $fetch(endpoint, {
       method: 'POST',
@@ -193,6 +198,13 @@ async function enviar() {
 }
 
 const primeiroNome = computed(() => form.nome.trim().split(/\s+/)[0] || 'sócio')
+const tituloResumo = computed(() => {
+  const numero = form.naoSeiNumero ? 'Não sei o número' : form.tituloNumero.trim()
+  const categoria = form.categoria.trim()
+  return numero && categoria ? `${numero} · ${categoria}` : numero || categoria || '—'
+})
+const whatsappUrl = computed(() => `https://wa.me/55${soDigitos(form.telefone)}?text=${encodeURIComponent(`Meu protocolo de recadastramento no Queimados FC é ${protocolo.value}`)}`)
+async function copiarProtocolo() { try { await navigator.clipboard.writeText(protocolo.value) } catch { /* clipboard indisponível */ } }
 const descErro = (campo: string) => (erros[campo] ? `${campo}-erro` : undefined)
 </script>
 
@@ -214,7 +226,12 @@ const descErro = (campo: string) => (erros[campo] ? `${campo}-erro` : undefined)
           <p class="qfc-kicker">Tudo certo</p>
           <h2>Cadastro recebido!</h2>
           <p>Obrigado, {{ primeiroNome }}. A secretaria do clube vai entrar em contato pelo telefone informado.</p>
-          <p class="protocolo">Seu protocolo: <strong>{{ protocolo.slice(0, 8).toUpperCase() }}</strong></p>
+          <p class="protocolo">Seu protocolo: <strong>{{ protocolo }}</strong></p>
+          <p v-if="form.email">Enviamos uma cópia para {{ form.email }}.</p>
+          <div class="sucesso-acoes">
+            <button type="button" class="qfc-button qfc-button--dark" @click="copiarProtocolo">Copiar protocolo</button>
+            <a class="qfc-button qfc-button--outline sucesso-whatsapp" :href="whatsappUrl" target="_blank" rel="noopener">Enviar para meu WhatsApp</a>
+          </div>
           <NuxtLink to="/" class="qfc-button qfc-button--dark">Voltar ao início</NuxtLink>
         </div>
 
@@ -300,7 +317,7 @@ const descErro = (campo: string) => (erros[campo] ? `${campo}-erro` : undefined)
             </div>
             <div class="campo">
               <label for="numero">Número *</label>
-              <input id="numero" v-model="form.numero" type="text" maxlength="10" :aria-invalid="!!erros.numero" :aria-describedby="descErro('numero')">
+              <input id="numero" v-model="form.numero" type="text" inputmode="numeric" autocomplete="address-line1" maxlength="10" :aria-invalid="!!erros.numero" :aria-describedby="descErro('numero')">
               <p v-if="erros.numero" id="numero-erro" class="erro">{{ erros.numero }}</p>
             </div>
             <div class="campo">
@@ -339,7 +356,7 @@ const descErro = (campo: string) => (erros[campo] ? `${campo}-erro` : undefined)
               <div class="grade">
                 <div class="campo largo">
                   <label :for="`dep${i}nome`">Nome completo *</label>
-                  <input :id="`dep${i}nome`" v-model="d.nome" type="text" maxlength="120" :aria-invalid="!!erros[`dep${i}nome`]">
+                  <input :id="`dep${i}nome`" v-model="d.nome" type="text" autocomplete="name" maxlength="120" :aria-invalid="!!erros[`dep${i}nome`]">
                   <p v-if="erros[`dep${i}nome`]" class="erro">{{ erros[`dep${i}nome`] }}</p>
                 </div>
                 <div class="campo">
@@ -352,7 +369,7 @@ const descErro = (campo: string) => (erros[campo] ? `${campo}-erro` : undefined)
                 </div>
                 <div class="campo">
                   <label :for="`dep${i}dataNascimento`">Data de nascimento *</label>
-                  <input :id="`dep${i}dataNascimento`" v-model="d.dataNascimento" type="date" :aria-invalid="!!erros[`dep${i}dataNascimento`]">
+                  <input :id="`dep${i}dataNascimento`" v-model="d.dataNascimento" type="date" autocomplete="bday" :aria-invalid="!!erros[`dep${i}dataNascimento`]">
                   <p v-if="erros[`dep${i}dataNascimento`]" class="erro">{{ erros[`dep${i}dataNascimento`] }}</p>
                 </div>
               </div>
@@ -364,7 +381,10 @@ const descErro = (campo: string) => (erros[campo] ? `${campo}-erro` : undefined)
               <h3>Confira seus dados</h3>
               <dl>
                 <dt>Nome</dt><dd>{{ form.nome || '—' }}</dd>
-                <dt>Título</dt><dd>{{ form.naoSeiNumero ? 'Não sei o número' : form.tituloNumero || '—' }} · {{ form.categoria || '—' }}</dd>
+                <dt>Nascimento</dt><dd>{{ formatarData(form.dataNascimento) }}</dd>
+                <dt>CPF</dt><dd>{{ form.cpf ? `***.${soDigitos(form.cpf).slice(3, 6)}.${soDigitos(form.cpf).slice(6, 9)}-**` : '—' }}</dd>
+                <dt>E-mail</dt><dd>{{ form.email || '—' }}</dd>
+                <dt>Título</dt><dd>{{ tituloResumo }}</dd>
                 <dt>Telefone</dt><dd>{{ form.telefone || '—' }}</dd>
                 <dt>Endereço</dt><dd>{{ form.logradouro }}, {{ form.numero }} {{ form.complemento }} — {{ form.bairro }}, {{ form.cidade }}/{{ form.uf }}</dd>
                 <dt>Dependentes</dt><dd>{{ form.dependentes.length }}</dd>
@@ -436,7 +456,9 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: #b00020;
 
 .check { display: flex; gap: .75rem; align-items: flex-start; font-weight: 400; cursor: pointer; padding: .4rem 0; }
 .check input { width: 26px; height: 26px; flex: none; accent-color: var(--qfc-preto); margin-top: .1rem; }
-.consentimento { font-size: 1rem; line-height: 1.5; }
+.consentimento { display: block; font-size: 1rem; line-height: 1.5; }
+.consentimento input { float: left; margin: .1rem .75rem 0 0; }
+.consentimento a { white-space: nowrap; }
 
 .ajuda { color: #3f3f3f; font-size: .95rem; margin: 0; }
 .erro { color: #b00020; font-weight: 700; font-size: .95rem; margin: 0; }
@@ -458,12 +480,15 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: #b00020;
 .acoes { display: flex; gap: 1rem; justify-content: space-between; }
 .acoes .qfc-button { min-height: 56px; min-width: 180px; font-size: 1.05rem; cursor: pointer; }
 .acoes .qfc-button:only-child { margin-left: auto; }
+.acoes .qfc-button--outline, .sucesso-whatsapp { color: var(--qfc-preto); background: #fff; }
 .qfc-button:disabled { opacity: .6; cursor: wait; }
 
 .sucesso { text-align: center; padding: 2rem 0; }
 .sucesso h2 { font-family: var(--qfc-fonte-titulo); text-transform: uppercase; font-size: clamp(2.2rem, 7vw, 4rem); margin: .5rem 0 1rem; }
 .sucesso p { font-size: 1.15rem; margin-inline: auto; }
 .protocolo { background: var(--qfc-gelo); display: inline-block; padding: .75rem 1.5rem; margin: 1rem 0 2rem; }
+.sucesso-acoes { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin: 1rem 0 1.25rem; }
+.sucesso-acoes .qfc-button { min-height: 52px; }
 
 .honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 

@@ -11,7 +11,7 @@ public static class UsuarioEndpoints
     public static void MapUsuarioEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api/usuarios").RequireAuthorization().RequireAuthorization("Administrador");
-        group.MapGet("", async (AdminDbContext db, CancellationToken ct) => Results.Ok(await db.Usuarios.AsNoTracking().OrderBy(x => x.Nome).Select(x => new { x.Id, x.Nome, x.Email, x.Telefone, perfil = x.Perfil.ToString(), x.Ativo, x.DeveTrocarSenha, x.CriadoEm }).ToListAsync(ct)));
+        group.MapGet("", async (AdminDbContext db, CancellationToken ct) => Results.Ok(await db.Usuarios.AsNoTracking().OrderBy(x => x.Nome).Select(x => new { x.Id, x.Nome, x.Email, x.Telefone, perfil = x.Perfil.ToString(), x.Ativo, x.DeveTrocarSenha, x.CriadoEm, x.UltimoAcessoEm }).ToListAsync(ct)));
         group.MapPost("", CriarAsync);
         group.MapPatch("/{id:guid}/ativo", AtivarAsync);
         group.MapPatch("/{id:guid}/perfil", PerfilAsync);

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Qfc.Admin.Api;
+using Qfc.Socios;
 
 namespace Qfc.Seguranca.Tests;
 
@@ -63,5 +64,16 @@ public sealed class AdminAuthTests
         Assert.True(SenhaTemporariaPolicy.PodeAcessar("/api/auth/trocar-senha"));
         Assert.True(SenhaTemporariaPolicy.PodeAcessar("/api/auth/csrf"));
         Assert.False(SenhaTemporariaPolicy.PodeAcessar("/api/recadastramentos"));
+    }
+
+    [Fact]
+    public void ModeloSociosContemHistoricoDeStatus()
+    {
+        var options = new DbContextOptionsBuilder<SociosDbContext>().UseNpgsql("Host=localhost;Database=teste").Options;
+        using var db = new SociosDbContext(options);
+        var entidade = db.Model.FindEntityType(typeof(RecadastramentoHistorico));
+        Assert.Equal("recadastramento_historico", entidade!.GetTableName());
+        Assert.NotNull(entidade!.FindProperty(nameof(RecadastramentoHistorico.StatusNovo)));
+        Assert.NotNull(entidade!.FindProperty(nameof(RecadastramentoHistorico.AlteradoPor)));
     }
 }

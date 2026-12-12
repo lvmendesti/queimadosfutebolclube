@@ -90,6 +90,13 @@ O serviÃ§o `socio-api` usa somente as variÃ¡veis abaixo. Todas devem existir
 | `QFC_FIELD_HMAC_KEY` | Base64 de exatamente 32 bytes e diferente da chave AES | HMAC-SHA256 dos Ã­ndices cegos de CPF, e-mail, telefone e idempotÃªncia |
 | `QFC_PRIVACY_POLICY_VERSION` | texto curto versionado, recomendado `AAAA-MM-DD` | versÃ£o da polÃ­tica aceita no recadastramento |
 | `QFC_CORS_ALLOWED_ORIGIN` | uma origem HTTPS exata, sem barra final | origem autorizada para o formulÃ¡rio pÃºblico |
+| `QFC_EXTERNAL_MESSAGES_ENABLED` | `true`/`false`; em local, `false` | habilita envio externo de e-mail |
+| `QFC_EMAIL_MODE` | `smtp` em produÃ§Ã£o; `console` somente local | canal do outbox de confirmaÃ§Ã£o |
+| `QFC_SMTP_HOST` | hostname SMTP; produÃ§Ã£o `smtp.hostinger.com` | servidor SMTP |
+| `QFC_SMTP_PORT` | inteiro; `465` usa SSL direto | porta SMTP |
+| `QFC_SMTP_USER` | e-mail do clube | usuÃ¡rio SMTP |
+| `QFC_SMTP_PASSWORD` | segredo, somente no `.env` da VPS | senha SMTP |
+| `QFC_SMTP_FROM` | `Nome <email@dominio>` | remetente das confirmaÃ§Ãµes |
 
 Gere as duas chaves separadamente, por exemplo, com `openssl rand -base64 32`. A rede padrÃ£o do Compose Ã© fixa em `172.30.0.0/24`; a API sÃ³ aceita `X-Forwarded-For` de endereÃ§os dessa rede.
 

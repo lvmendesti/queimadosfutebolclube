@@ -119,8 +119,7 @@ jobs:
           ssh -i ~/.ssh/deploy "$ALVO" '
             set -e
             cd /opt/qfc
-            docker compose -p qfc up -d caddy
-            docker compose -p qfc exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+            docker compose -p qfc up -d --force-recreate caddy
           '
 
       - name: Verificar publicação

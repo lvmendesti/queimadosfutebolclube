@@ -1,4 +1,4 @@
-﻿CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
+CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
     "MigrationId" character varying(150) NOT NULL,
     "ProductVersion" character varying(32) NOT NULL,
     CONSTRAINT "PK___EFMigrationsHistory" PRIMARY KEY ("MigrationId")
@@ -128,15 +128,6 @@ BEGIN
 END $EF$;
 COMMIT;
 
-GRANT USAGE ON SCHEMA public TO app_socios;
-GRANT SELECT, INSERT, UPDATE ON TABLE
-    recadastramentos,
-    recadastramento_titulares,
-    recadastramento_enderecos,
-    recadastramento_dependentes
-TO app_socios;
-GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO app_socios;
-
 START TRANSACTION;
 
 DO $EF$
@@ -161,4 +152,234 @@ BEGIN
     END IF;
 END $EF$;
 COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211191013_HistoricoRecadastramento') THEN
+    CREATE TABLE recadastramento_historico (
+        id uuid NOT NULL,
+        recadastramento_id uuid NOT NULL,
+        status_anterior integer,
+        status_novo integer NOT NULL,
+        observacao character varying(1000),
+        alterado_por character varying(80),
+        alterado_em timestamp with time zone NOT NULL,
+        CONSTRAINT "PK_recadastramento_historico" PRIMARY KEY (id),
+        CONSTRAINT "FK_recadastramento_historico_recadastramentos_RecadastramentoId" FOREIGN KEY (recadastramento_id) REFERENCES recadastramentos ("Id") ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211191013_HistoricoRecadastramento') THEN
+    CREATE INDEX "IX_recadastramento_historico_RecadastramentoId_AlteradoEm" ON recadastramento_historico (recadastramento_id, alterado_em);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211191013_HistoricoRecadastramento') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261211191013_HistoricoRecadastramento', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    ALTER TABLE recadastramento_historico DROP CONSTRAINT "FK_recadastramento_historico_recadastramentos_RecadastramentoId";
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    ALTER TABLE recadastramentos ADD observacoes_internas_criptografada character varying(4000);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    ALTER TABLE recadastramento_titulares ADD nome_indice character varying(64) NOT NULL DEFAULT '';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    ALTER TABLE recadastramento_historico ADD campos_alterados character varying(1000);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    ALTER TABLE recadastramento_historico ADD tipo character varying(32) NOT NULL DEFAULT '';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    CREATE INDEX "IX_recadastramento_titulares_nome_indice" ON recadastramento_titulares (nome_indice);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    CREATE INDEX "IX_recadastramento_historico_recadastramento_id_alterado_em" ON recadastramento_historico (recadastramento_id, alterado_em);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    ALTER TABLE recadastramento_historico ADD CONSTRAINT "FK_historico_recadastramento" FOREIGN KEY (recadastramento_id) REFERENCES recadastramentos ("Id") ON DELETE CASCADE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211202750_CamposEdicaoRecadastramento') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261211202750_CamposEdicaoRecadastramento', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211212955_ControleAprovacaoAssociado') THEN
+    ALTER TABLE recadastramentos ADD aprovacao_chave character varying(200);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211212955_ControleAprovacaoAssociado') THEN
+    ALTER TABLE recadastramentos ADD aprovacao_em_andamento boolean;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211212955_ControleAprovacaoAssociado') THEN
+    ALTER TABLE recadastramentos ADD aprovacao_numero_titulo_criptografado character varying(256);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211212955_ControleAprovacaoAssociado') THEN
+    ALTER TABLE recadastramentos ADD aprovacao_payload_criptografado character varying(16000);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211212955_ControleAprovacaoAssociado') THEN
+    ALTER TABLE recadastramentos ADD aprovacao_tipo_titulo_id uuid;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211212955_ControleAprovacaoAssociado') THEN
+    ALTER TABLE recadastramentos ADD associado_id uuid;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211212955_ControleAprovacaoAssociado') THEN
+    ALTER TABLE recadastramentos ADD ultima_falha_aprovacao character varying(1000);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211212955_ControleAprovacaoAssociado') THEN
+    ALTER TABLE recadastramentos ADD ultima_falha_aprovacao_em timestamp with time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211212955_ControleAprovacaoAssociado') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261211212955_ControleAprovacaoAssociado', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211225457_ProtocoloEmailRecadastramento') THEN
+    CREATE TABLE recadastramento_emails (
+        id uuid NOT NULL,
+        recadastramento_id uuid NOT NULL,
+        destinatario_criptografado character varying(512) NOT NULL,
+        assunto character varying(200) NOT NULL,
+        conteudo_html_criptografado text NOT NULL,
+        conteudo_texto_criptografado text NOT NULL,
+        status character varying(20) NOT NULL,
+        tentativas integer NOT NULL,
+        criado_em timestamp with time zone NOT NULL,
+        enviado_em timestamp with time zone,
+        ultimo_erro character varying(500),
+        CONSTRAINT "PK_recadastramento_emails" PRIMARY KEY (id),
+        CONSTRAINT "FK_recadastramento_emails_recadastramentos_recadastramento_id" FOREIGN KEY (recadastramento_id) REFERENCES recadastramentos ("Id") ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211225457_ProtocoloEmailRecadastramento') THEN
+    CREATE TABLE recadastramento_sequencias (
+        ano integer GENERATED BY DEFAULT AS IDENTITY,
+        ultimo_numero integer NOT NULL,
+        CONSTRAINT "PK_recadastramento_sequencias" PRIMARY KEY (ano)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211225457_ProtocoloEmailRecadastramento') THEN
+    CREATE INDEX "IX_recadastramento_emails_recadastramento_id" ON recadastramento_emails (recadastramento_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211225457_ProtocoloEmailRecadastramento') THEN
+    CREATE INDEX "IX_recadastramento_emails_status_criado_em" ON recadastramento_emails (status, criado_em);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211225457_ProtocoloEmailRecadastramento') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261211225457_ProtocoloEmailRecadastramento', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+GRANT USAGE ON SCHEMA public TO app_socios;
+GRANT SELECT, INSERT, UPDATE ON TABLE recadastramentos, recadastramento_titulares, recadastramento_enderecos, recadastramento_dependentes, recadastramento_historico, recadastramento_sequencias, recadastramento_emails TO app_socios;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO app_socios;
 
