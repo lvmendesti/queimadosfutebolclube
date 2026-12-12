@@ -1,0 +1,170 @@
+name: Publicar somente socio-api
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: socio-api-publicar
+  cancel-in-progress: false
+
+jobs:
+  imagem:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Confirmar imagem do commit
+        id: imagem
+        env:
+          IMAGEM: ghcr.io/${{ github.repository_owner }}/qfc-socio-api:${{ github.sha }}
+        run: |
+          if docker manifest inspect "$IMAGEM" >/dev/null 2>&1; then
+            echo 'exists=true' >> "$GITHUB_OUTPUT"
+            echo 'Imagem já existe no GHCR.'
+          else
+            echo 'exists=false' >> "$GITHUB_OUTPUT"
+            echo 'Imagem não encontrada; será gerada sem publicar APIs.'
+          fi
+      - uses: docker/setup-buildx-action@v3
+        if: steps.imagem.outputs.exists != 'true'
+      - uses: docker/build-push-action@v6
+        if: steps.imagem.outputs.exists != 'true'
+        with:
+          context: api
+          file: api/Dockerfile
+          build-args: PROJETO=Qfc.Socio.Api
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/qfc-socio-api:${{ github.sha }}
+
+  publicar:
+    needs: imagem
+    runs-on: ubuntu-latest
+    environment:
+      name: producao
+    steps:
+      - name: Configurar SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Validar configuração da produção sem revelar segredos
+        env:
+          ALVO: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+        run: |
+          ssh -i ~/.ssh/deploy "$ALVO" 'bash -s' <<'REMOTE'
+          set -eu
+          cd /opt/qfc
+          test -f .env
+          for nome in QFC_SOCIOS_CONNECTION QFC_FIELD_ENCRYPTION_KEY QFC_FIELD_HMAC_KEY QFC_EMAIL_MODE QFC_SMTP_HOST QFC_SMTP_PORT QFC_SMTP_USER QFC_SMTP_PASSWORD QFC_SMTP_FROM; do
+            if ! grep -Eq "^${nome}=.+" .env; then
+              echo "Variável ausente: ${nome}" >&2
+              exit 1
+            fi
+            echo "OK: ${nome} definida"
+          done
+          if ! grep -Eq '^QFC_EMAIL_MODE=smtp([[:space:]]|$)' .env; then
+            echo 'QFC_EMAIL_MODE não está configurado como smtp' >&2
+            exit 1
+          fi
+          if ! grep -Eq '^QFC_EXTERNAL_MESSAGES_ENABLED=true([[:space:]]|$)' .env; then
+            echo 'QFC_EXTERNAL_MESSAGES_ENABLED não está true' >&2
+            exit 1
+          fi
+          echo 'OK: SMTP real habilitado'
+          REMOTE
+
+      - name: Backup e rollback antes da migration
+        env:
+          ALVO: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+          TAG: ${{ github.sha }}
+        run: |
+          ssh -i ~/.ssh/deploy "$ALVO" "QFC_API_TAG=$TAG bash -s" <<'REMOTE'
+          set -e
+          cd /opt/qfc
+          export QFC_API_TAG
+          docker compose -p qfc --profile apis up -d postgres
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            if docker compose -p qfc exec -T postgres sh -c 'pg_isready -U "$POSTGRES_USER" -d qfc_socios' </dev/null; then break; fi
+            if [ "$i" = 10 ]; then echo 'PostgreSQL não ficou pronto' >&2; exit 1; fi
+            sleep 3
+          done
+          BACKUP_PATH="/opt/qfc/backups/qfc_socios_${QFC_API_TAG}.dump"
+          ROLLBACK_PATH="/opt/qfc/backups/rollback_${QFC_API_TAG}.txt"
+          mkdir -p /opt/qfc/backups
+          docker compose -p qfc exec -T postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d qfc_socios' > "$BACKUP_PATH"
+          test -s "$BACKUP_PATH"
+          sha256sum "$BACKUP_PATH"
+          {
+            printf 'commit_anterior_antes_da_publicacao=%s\n' "$QFC_API_TAG"
+            docker compose -p qfc ps --format '{{.Service}} {{.Image}} {{.State}}'
+          } > "$ROLLBACK_PATH"
+          cat "$ROLLBACK_PATH"
+          REMOTE
+          scp -i ~/.ssh/deploy "$ALVO:/opt/qfc/backups/qfc_socios_${TAG}.dump" "$RUNNER_TEMP/qfc_socios_${TAG}.dump"
+          scp -i ~/.ssh/deploy "$ALVO:/opt/qfc/backups/rollback_${TAG}.txt" "$RUNNER_TEMP/rollback_${TAG}.txt"
+          sha256sum "$RUNNER_TEMP/qfc_socios_${TAG}.dump"
+
+      - name: Armazenar backup fora da VPS
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-qfc-socios-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/qfc_socios_${{ github.sha }}.dump
+            ${{ runner.temp }}/rollback_${{ github.sha }}.txt
+          retention-days: 30
+
+      - name: Aplicar somente socios.sql e publicar somente socio-api
+        env:
+          ALVO: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+          TAG: ${{ github.sha }}
+        run: |
+          ssh -i ~/.ssh/deploy "$ALVO" "QFC_API_TAG=$TAG bash -s" <<'REMOTE'
+          set -e
+          cd /opt/qfc
+          export QFC_API_TAG
+          export ASPNETCORE_ENVIRONMENT=Production
+          docker compose -p qfc exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d qfc_socios -f /migracoes/socios.sql' </dev/null
+          MIGRATION_OK=$(docker compose -p qfc exec -T postgres sh -c 'psql -At -U "$POSTGRES_USER" -d qfc_socios -c "select count(*) from \"__EFMigrationsHistory\" where \"MigrationId\" = '\''20261211225457_ProtocoloEmailRecadastramento'\''"' </dev/null | tr -d '\\r')
+          test "$MIGRATION_OK" = 1
+          SEQUENCIA_2026=$(docker compose -p qfc exec -T postgres sh -c 'psql -At -U "$POSTGRES_USER" -d qfc_socios -c "select coalesce(ultimo_numero, 0) from recadastramento_sequencias where ano = 2026"' </dev/null | tr -d '\\r')
+          printf 'migration=20261211225457_ProtocoloEmailRecadastramento\nsequencia_2026=%s\n' "${SEQUENCIA_2026:-0}"
+          docker compose -p qfc --profile apis pull socio-api
+          docker compose -p qfc --profile apis up -d socio-api
+          REMOTE
+
+      - name: Validar socio-api pública
+        run: |
+          curl --fail --silent --show-error https://api.queimadosfutebolclube.com.br/health
+          status=$(curl --silent --show-error --output /tmp/recadastro-erro.json --write-out '%{http_code}' \
+            -X POST https://api.queimadosfutebolclube.com.br/v1/recadastramentos \
+            -H 'content-type: application/json' -d '{}')
+          test "$status" = 422
+          echo "POST vazio retornou HTTP $status"
+
+      - name: Remover registro de teste sem alterar sequência
+        env:
+          ALVO: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+        run: |
+          ssh -i ~/.ssh/deploy "$ALVO" 'bash -s' <<'REMOTE'
+          set -e
+          cd /opt/qfc
+          docker compose -p qfc exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d qfc_socios' <<'SQL'
+          BEGIN;
+          DELETE FROM recadastramentos WHERE "Protocolo" = 'QFC-2026-0EC06176';
+          COMMIT;
+          SELECT 'registro_teste_removido' AS resultado, 'QFC-2026-0EC06176' AS protocolo;
+          SQL
+          REMOTE

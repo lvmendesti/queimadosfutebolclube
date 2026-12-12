@@ -57,7 +57,7 @@ DO $EF$
 BEGIN
     IF EXISTS (
         SELECT 1 FROM recadastramentos
-        GROUP BY \"Protocolo\"
+        GROUP BY ""Protocolo""
         HAVING COUNT(*) > 1
     ) THEN
         RAISE EXCEPTION 'Não é possível ativar a sequência: há protocolos duplicados em recadastramentos.';
@@ -68,7 +68,7 @@ BEGIN
         WHERE schemaname = current_schema()
           AND indexname = 'IX_recadastramentos_Protocolo'
     ) THEN
-        CREATE UNIQUE INDEX \"IX_recadastramentos_Protocolo\" ON recadastramentos (\"Protocolo\");
+        CREATE UNIQUE INDEX ""IX_recadastramentos_Protocolo"" ON recadastramentos (""Protocolo"");
     END IF;
 END $EF$;
 
@@ -76,11 +76,11 @@ INSERT INTO recadastramento_sequencias (ano, ultimo_numero)
 SELECT 2026,
        GREATEST(
            COALESCE(MAX(CASE
-               WHEN \"Protocolo\" ~ '^QFC-2026-[0-9]{6}$'
-               THEN substring(\"Protocolo\" FROM 10 FOR 6)::integer
+               WHEN ""Protocolo"" ~ '^QFC-2026-[0-9]{6}$'
+               THEN substring(""Protocolo"" FROM 10 FOR 6)::integer
                ELSE 0
            END), 0),
-           COUNT(*) FILTER (WHERE \"Protocolo\" LIKE 'QFC-2026-%')::integer
+           COUNT(*) FILTER (WHERE ""Protocolo"" LIKE 'QFC-2026-%')::integer
        )
 FROM recadastramentos
 ON CONFLICT (ano) DO NOTHING;");
