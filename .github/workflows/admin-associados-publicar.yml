@@ -2,6 +2,12 @@ name: Publicar admin e associados
 
 on:
   workflow_dispatch:
+    inputs:
+      fazer_backup:
+        description: 'Fazer dump dos bancos existentes antes da publicação'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -105,7 +111,21 @@ jobs:
           grep -Eq '^QFC_EXTERNAL_MESSAGES_ENABLED=true([[:space:]]|$)' .env || { echo 'QFC_EXTERNAL_MESSAGES_ENABLED deve ser true' >&2; exit 1; }
           REMOTE
 
-      - name: Backup e rollback antes das migrations
+      - name: Registrar rollback antes das migrations
+        env:
+          ALVO: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+          TAG: ${{ github.sha }}
+        run: |
+          ssh -i ~/.ssh/deploy "$ALVO" "QFC_API_TAG=$TAG bash -s" <<'REMOTE'
+          set -eu
+          cd /opt/qfc
+          export QFC_API_TAG
+          mkdir -p /opt/qfc/backups
+          docker compose -p qfc ps --format '{{.Service}} {{.Image}} {{.State}}' </dev/null > "/opt/qfc/backups/rollback_${QFC_API_TAG}.txt"
+          REMOTE
+
+      - name: Backup opcional dos bancos existentes
+        if: ${{ inputs.fazer_backup }}
         env:
           ALVO: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
           TAG: ${{ github.sha }}
@@ -116,26 +136,35 @@ jobs:
           export QFC_API_TAG
           docker compose -p qfc ps postgres </dev/null
           docker compose -p qfc exec -T postgres sh -c 'pg_isready -U "$POSTGRES_USER" -d postgres' </dev/null
-          mkdir -p /opt/qfc/backups
-          docker compose -p qfc exec -T postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d qfc_admin' </dev/null > "/opt/qfc/backups/qfc_admin_${QFC_API_TAG}.dump"
-          docker compose -p qfc exec -T postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d qfc_associados' </dev/null > "/opt/qfc/backups/qfc_associados_${QFC_API_TAG}.dump"
-          test -s "/opt/qfc/backups/qfc_admin_${QFC_API_TAG}.dump"
-          test -s "/opt/qfc/backups/qfc_associados_${QFC_API_TAG}.dump"
-          sha256sum "/opt/qfc/backups/qfc_admin_${QFC_API_TAG}.dump" "/opt/qfc/backups/qfc_associados_${QFC_API_TAG}.dump"
-          docker compose -p qfc ps --format '{{.Service}} {{.Image}} {{.State}}' </dev/null > "/opt/qfc/backups/rollback_${QFC_API_TAG}.txt"
+          : > "/opt/qfc/backups/backup_manifest_${QFC_API_TAG}.txt"
+          for banco in qfc_admin qfc_associados; do
+            existe=$(docker compose -p qfc exec -T postgres sh -c "psql -At -U \"\$POSTGRES_USER\" -d postgres -c \"select 1 from pg_database where datname = '$banco'\"" </dev/null | tr -d '\\r')
+            if [ "$existe" = 1 ]; then
+              caminho="/opt/qfc/backups/${banco}_${QFC_API_TAG}.dump"
+              docker compose -p qfc exec -T postgres sh -c "pg_dump -Fc -U \"\$POSTGRES_USER\" -d '$banco'" </dev/null > "$caminho"
+              test -s "$caminho"
+              sha256sum "$caminho"
+              printf '%s\n' "$caminho" >> "/opt/qfc/backups/backup_manifest_${QFC_API_TAG}.txt"
+            else
+              echo "Banco ausente, backup ignorado: $banco"
+            fi
+          done
+          cat "/opt/qfc/backups/backup_manifest_${QFC_API_TAG}.txt"
           REMOTE
-          scp -i ~/.ssh/deploy "$ALVO:/opt/qfc/backups/qfc_admin_${TAG}.dump" "$RUNNER_TEMP/"
-          scp -i ~/.ssh/deploy "$ALVO:/opt/qfc/backups/qfc_associados_${TAG}.dump" "$RUNNER_TEMP/"
-          scp -i ~/.ssh/deploy "$ALVO:/opt/qfc/backups/rollback_${TAG}.txt" "$RUNNER_TEMP/"
+          scp -i ~/.ssh/deploy "$ALVO:/opt/qfc/backups/backup_manifest_${TAG}.txt" "$RUNNER_TEMP/"
+          while IFS= read -r caminho; do
+            [ -n "$caminho" ] && scp -i ~/.ssh/deploy "$ALVO:$caminho" "$RUNNER_TEMP/"
+          done < "$RUNNER_TEMP/backup_manifest_${TAG}.txt"
 
       - name: Armazenar backups fora da VPS
+        if: ${{ inputs.fazer_backup }}
         uses: actions/upload-artifact@v4
         with:
           name: backup-admin-associados-${{ github.sha }}
           path: |
-            ${{ runner.temp }}/qfc_admin_${{ github.sha }}.dump
-            ${{ runner.temp }}/qfc_associados_${{ github.sha }}.dump
-            ${{ runner.temp }}/rollback_${{ github.sha }}.txt
+            ${{ runner.temp }}/*_${{ github.sha }}.dump
+            ${{ runner.temp }}/backup_manifest_${{ github.sha }}.txt
+          if-no-files-found: ignore
           retention-days: 30
 
       - name: Aplicar migrations e publicar APIs
@@ -182,12 +211,16 @@ jobs:
             ADMIN_IMAGE=$(awk '$1 == "admin-api" { print $2 }' "/opt/qfc/backups/rollback_${TAG}.txt")
             ASSOCIADOS_IMAGE=$(awk '$1 == "associados-api" { print $2 }' "/opt/qfc/backups/rollback_${TAG}.txt")
             ADMIN_TAG="${ADMIN_IMAGE##*:}"
-            ASSOCIADOS_TAG="${ASSOCIADOS_IMAGE##*:}"
-            test -n "$ADMIN_TAG" -a -n "$ASSOCIADOS_TAG"
-            QFC_API_TAG="$ASSOCIADOS_TAG" docker compose -p qfc --profile apis pull associados-api </dev/null
+            test -n "$ADMIN_TAG"
             QFC_API_TAG="$ADMIN_TAG" docker compose -p qfc --profile apis pull admin-api </dev/null
-            QFC_API_TAG="$ASSOCIADOS_TAG" docker compose -p qfc --profile apis up -d --no-deps associados-api </dev/null
             QFC_API_TAG="$ADMIN_TAG" docker compose -p qfc --profile apis up -d --no-deps admin-api </dev/null
+            if [ -n "$ASSOCIADOS_IMAGE" ]; then
+              ASSOCIADOS_TAG="${ASSOCIADOS_IMAGE##*:}"
+              QFC_API_TAG="$ASSOCIADOS_TAG" docker compose -p qfc --profile apis pull associados-api </dev/null
+              QFC_API_TAG="$ASSOCIADOS_TAG" docker compose -p qfc --profile apis up -d --no-deps associados-api </dev/null
+            else
+              docker compose -p qfc --profile apis stop associados-api </dev/null || true
+            fi
           REMOTE
           }
           trap rollback ERR
